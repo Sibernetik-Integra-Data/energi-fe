@@ -67,7 +67,9 @@
     "fullfilMapping": "Requirement Mapping",
     "fullfilParams": "Requirement Parameters",
     "fullfilPayment": "Requirement Payments",
-    "wageRule": "Wage Rules"
+    "wageRule": "Wage Rules",
+    "wageFormula": "Wage Formulas",
+    "upah": "Wages"
   },
   "announcement": {
     "region": "Announcements",

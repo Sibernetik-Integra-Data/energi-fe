@@ -67,7 +67,9 @@
     "fullfilMapping": "Pemetaan Kebutuhan",
     "fullfilParams": "Parameter Kebutuhan",
     "fullfilPayment": "Pembayaran Kebutuhan",
-    "wageRule": "Aturan Upah"
+    "wageRule": "Aturan Upah",
+    "wageFormula": "Rumus Upah",
+    "upah": "Upah"
   },
   "announcement": {
     "region": "Pengumuman",

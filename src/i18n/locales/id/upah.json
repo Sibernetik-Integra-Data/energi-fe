@@ -1,0 +1,55 @@
+{
+  "upah": {
+    "title": "Upah Pekerja",
+    "crumb": "Upah",
+    "description": "Upah harian dari laporan pekerja yang sudah Disetujui Mandor, dihitung dengan Rumus Upah, tarif, dan Aturan Upah yang berlaku pada tanggal kerja.",
+    "formulas": "Rumus Upah",
+    "period": "Periode",
+    "preset": {
+      "today": "Hari ini",
+      "week": "7 hari",
+      "month": "Bulan ini",
+      "lastMonth": "Bulan lalu"
+    },
+    "from": "Dari",
+    "to": "Sampai",
+    "show": "Tampilkan",
+    "entity": "pekerja",
+    "empty": "Belum ada laporan Disetujui pada periode ini.",
+    "search": "Cari pekerja…",
+    "clear": "Hapus filter",
+    "badPeriod": "Periode tidak valid.",
+    "loadFailed": "Upah gagal dimuat.",
+    "tasksN": "{n} tugas",
+    "errorsN": "{n} gagal dihitung",
+    "detail": "Rincian",
+    "detailAria": "Rincian upah {name}",
+    "detailTitle": "Rincian upah {name}",
+    "taskTotal": "Upah tugas",
+    "close": "Tutup",
+    "kpi": {
+      "total": "Total upah",
+      "totalSub": "{from} – {to}",
+      "workers": "Pekerja",
+      "workersSub": "Punya laporan Disetujui",
+      "tasks": "Tugas dihitung",
+      "avg": "Rata-rata {v} per tugas",
+      "errors": "Gagal dihitung",
+      "errorsSub": "Periksa Rumus Upah",
+      "noErrors": "Semua tugas terhitung"
+    },
+    "chart": {
+      "workers": "Upah per pekerja",
+      "workersSub": "Klik batang untuk menyaring tabel",
+      "daily": "Upah per hari",
+      "dailySub": "Menurut tanggal kerja"
+    },
+    "col": {
+      "worker": "Pekerja",
+      "parts": "Komponen",
+      "total": "Total"
+    },
+    "ownOnly": "Anda hanya melihat upah Anda sendiri. Upah semua pekerja hanya bisa dilihat Owner dan Admin.",
+    "teamOnly": "Anda melihat upah pekerja yang laporannya Anda setujui. Upah semua pekerja hanya bisa dilihat Owner dan Admin."
+  }
+}

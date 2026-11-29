@@ -1,0 +1,55 @@
+{
+  "upah": {
+    "title": "Worker Wages",
+    "crumb": "Wages",
+    "description": "Daily wages from worker reports approved by the Foreman, calculated with the Wage Formulas, rates, and Wage Rules in effect on the work date.",
+    "formulas": "Wage Formulas",
+    "period": "Period",
+    "preset": {
+      "today": "Today",
+      "week": "7 days",
+      "month": "This month",
+      "lastMonth": "Last month"
+    },
+    "from": "From",
+    "to": "To",
+    "show": "Show",
+    "entity": "workers",
+    "empty": "No approved reports in this period.",
+    "search": "Search worker…",
+    "clear": "Clear filters",
+    "badPeriod": "Invalid period.",
+    "loadFailed": "Failed to load wages.",
+    "tasksN": "{n} tasks",
+    "errorsN": "{n} not calculated",
+    "detail": "Details",
+    "detailAria": "Wage details for {name}",
+    "detailTitle": "Wage details for {name}",
+    "taskTotal": "Task wage",
+    "close": "Close",
+    "kpi": {
+      "total": "Total wages",
+      "totalSub": "{from} – {to}",
+      "workers": "Workers",
+      "workersSub": "With approved reports",
+      "tasks": "Tasks calculated",
+      "avg": "Average {v} per task",
+      "errors": "Not calculated",
+      "errorsSub": "Check the Wage Formulas",
+      "noErrors": "All tasks calculated"
+    },
+    "chart": {
+      "workers": "Wages per worker",
+      "workersSub": "Click a bar to filter the table",
+      "daily": "Wages per day",
+      "dailySub": "By work date"
+    },
+    "col": {
+      "worker": "Worker",
+      "parts": "Components",
+      "total": "Total"
+    },
+    "ownOnly": "You only see your own wages. Only Owners and Admins can see every worker's wages.",
+    "teamOnly": "You see the wages of workers whose reports you approved. Only Owners and Admins can see every worker's wages."
+  }
+}

@@ -7,6 +7,7 @@ export const navigation = [
   { label: 'Panen', icon: 'location', to: '/panen', compact: true },
   { label: 'Pengiriman dan Penerimaan', icon: 'package', to: '/pengiriman-penerimaan', compact: true },
   { label: 'Ikhtisar Kinerja', icon: 'database', to: '/performance-overview', compact: true },
+  { label: 'Upah', icon: 'database', to: '/upah', compact: true },
   { label: 'Jejak Audit', icon: 'users', to: '/audit-log', compact: true },
   {
     label: 'Data Master',
@@ -34,6 +35,7 @@ export const navigation = [
       { label: 'Parameter Kebutuhan', icon: 'database', to: '/master-data/fullfil-params', order: 150 },
       { label: 'Pembayaran Kebutuhan', icon: 'database', to: '/master-data/fullfil-payment', order: 160 },
       { label: 'Aturan Upah', icon: 'database', to: '/master-data/wage-rule', order: 170 },
+      { label: 'Rumus Upah', icon: 'database', to: '/master-data/wage-formula', order: 175 },
     ]
   },
   { label: 'Bantuan', icon: 'list-check', to: '/bantuan', compact: true }

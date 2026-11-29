@@ -38,3 +38,15 @@ const MASTER_WRITER_ACCESS = ['owner', 'admin']
 export function canManageMasterData(source) {
   return MASTER_WRITER_ACCESS.includes(normalizeAccess(source).toLowerCase())
 }
+
+// Roles that see every worker's wages (product owner, 30 Nov 2026). Others only see
+// their own; matches ROLE_WAGE_READ_ALL on the server, which still checks every request.
+const WAGE_VIEW_ALL_ACCESS = ['owner', 'admin']
+
+export function isMandorAccess(source) {
+  return normalizeAccess(source).toLowerCase() === 'mandor'
+}
+
+export function canViewAllWages(source) {
+  return WAGE_VIEW_ALL_ACCESS.includes(normalizeAccess(source).toLowerCase())
+}
