@@ -7,8 +7,8 @@ const te = (key) => i18n.global.te(key)
 // Jejak Audit: GET /api/audit-events (filter di server: periode, modul, jenis data,
 // hasil, pelaku; urut terbaru, paginasi kursor) dan GET /api/audit-events/:id.
 
-/** Banyak kejadian per muatan; "Muat lebih lama" menambah muatan berikutnya. */
-export const AUDIT_BATCH = 200
+/** Banyak kejadian per muatan (maksimum server 100); "Muat lebih lama" menambah muatan berikutnya. */
+export const AUDIT_BATCH = 100
 export const PERIODS = [1, 7, 30, 90]
 export const OUTCOMES = ['success', 'failure', 'denied', 'partial', 'unknown']
 
