@@ -124,7 +124,12 @@
       "review_notes": "Review notes",
       "reported_at": "Reported at",
       "reviewed_at": "Reviewed at",
-      "quantity": "Quantity"
+      "quantity": "Quantity",
+      "reported_by": "Reported by",
+      "reviewed_by": "Reviewed by",
+      "report_photos": "Report photos",
+      "created_by": "Created by",
+      "updated_by": "Updated by"
     },
     "detail": {
       "title": "Audit Trail Detail",
@@ -142,7 +147,8 @@
       "deletedFields": "deleted data, {n} fields",
       "incomplete": "Event ID and time are incomplete. Open the details from the Audit Trail list.",
       "notFound": "Event not found.",
-      "loadError": "Failed to load event details."
+      "loadError": "Failed to load event details.",
+      "notRecorded": "Changed, but the value was not recorded for this event."
     },
     "field": {
       "createdAt": "Recorded at (WIB)",
@@ -161,6 +167,21 @@
       "operationId": "Operation ID",
       "ipAddress": "IP address",
       "source": "Source"
+    },
+    "taskStatus": {
+      "0": "New",
+      "1": "Accepted",
+      "2": "Rejected",
+      "3": "Done",
+      "4": "Cancelled",
+      "5": "Approved"
+    },
+    "chart": {
+      "title": "Events per day",
+      "subtitle": "{n} events loaded, last {d} days with data",
+      "user": "By users",
+      "system": "Automatic (system)",
+      "barAria": "{day}: {n} events ({u} users, {s} system, {p} failed/needs a check)"
     }
   }
 }

@@ -22,11 +22,20 @@
               action :pressed="problemsOnly" @select="problemsOnly = !problemsOnly" />
           </div>
 
+          <MdBarChart
+            v-if="bars.length"
+            :title="t('auditLog.chart.title')"
+            :subtitle="t('auditLog.chart.subtitle', { n: rows.length, d: bars.length })"
+            :legend="[{ label: t('auditLog.chart.user'), color: SEG.user }, { label: t('auditLog.chart.system'), color: SEG.system }, { label: t('auditLog.kpi.problems'), color: SEG.problem }]"
+            :bars="bars"
+            :selected="day ? [day] : []"
+            @toggle="(k) => (day = day === k ? '' : k)" />
+
           <MdDataTable
             :columns="columns"
             :rows="filteredRows"
             :total-rows="rows.length"
-            :loading="loading && !rows.length"
+            :loading="loading && (!rows.length || reloading)"
             :error="error"
             :entity-label="t('auditLog.list.entityLabel')"
             empty-icon="list"
@@ -108,9 +117,9 @@ import { logoutFromKeycloak, profileToUser, getAuthenticatedUser } from '../../a
 import { useAppStore } from '../../stores'
 import { useUserNames } from '../../auth/useUserNames'
 import { navigation as sharedNavigation } from '../shared/navigation'
-import { MdPage, MdKpi, MdDataTable, MdDropdown, MdBadge, MdIcon } from '../shared/masterdata-ui'
+import { MdPage, MdKpi, MdBarChart, MdDataTable, MdDropdown, MdBadge, MdIcon } from '../shared/masterdata-ui'
 import {
-  AUDIT_BATCH, ENTITY_TYPES, MODULES, OUTCOMES, OUTCOME_TONE, PERIODS, VERB_ICON, entityLabel, formatAuditDate,
+  AUDIT_BATCH, ENTITY_TYPES, MODULES, OUTCOMES, OUTCOME_TONE, PERIODS, VERB_ICON, dayKey, entityLabel, formatAuditDate, formatDayKey,
   moduleLabel, outcomeLabel, periodRange, relativeTime, summaryOf, verbOf
 } from './model'
 
@@ -134,6 +143,9 @@ const filters = reactive({ module: '', entity_type: '', outcome: '' })
 const search = ref('')
 const actorKind = ref('')
 const problemsOnly = ref(false)
+const day = ref('')
+// Saat filter server berganti: tabel menunjukkan penanda memuat, bukan baris lama.
+const reloading = ref(false)
 const hasMore = computed(() => Boolean(cursor.value))
 let range = periodRange(period.value)
 
@@ -152,6 +164,28 @@ const entityOptions = computed(() => [{ value: '', label: t('auditLog.filter.all
 const outcomeOptions = computed(() => [{ value: '', label: t('auditLog.filter.all') }, ...OUTCOMES.map((o) => ({ value: o, label: outcomeLabel(o) }))])
 
 const PROBLEM = new Set(['failure', 'denied', 'partial', 'unknown'])
+const SEG = { user: 'var(--brand, #f59e0b)', system: '#94a3b8', problem: 'var(--danger, #dc2626)' }
+const MAX_DAYS = 14
+
+// Grafik: kejadian per hari (WIB) dari yang sudah dimuat, bertumpuk pengguna / sistem / gagal.
+const bars = computed(() => {
+  const byDay = new Map()
+  for (const r of rows.value) {
+    const k = dayKey(r.created_at)
+    if (!k) continue
+    const b = byDay.get(k) || { user: 0, system: 0, problem: 0 }
+    if (PROBLEM.has(r.outcome)) b.problem += 1
+    else if (r.actor_type === 'user') b.user += 1
+    else b.system += 1
+    byDay.set(k, b)
+  }
+  return [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-MAX_DAYS).map(([k, b]) => ({
+    key: k,
+    label: formatDayKey(k),
+    ariaLabel: t('auditLog.chart.barAria', { day: formatDayKey(k), n: b.user + b.system + b.problem, u: b.user, s: b.system, p: b.problem }),
+    segments: [{ value: b.user, color: SEG.user }, { value: b.system, color: SEG.system }, { value: b.problem, color: SEG.problem }]
+  }))
+})
 const countActor = (kind) => rows.value.filter((r) => (kind === 'user' ? r.actor_type === 'user' : r.actor_type !== 'user')).length
 const problemCount = computed(() => rows.value.filter((r) => PROBLEM.has(r.outcome)).length)
 const topEntity = computed(() => {
@@ -166,6 +200,7 @@ const filteredRows = computed(() => {
   return rows.value.filter((r) =>
     (!actorKind.value || (actorKind.value === 'user') === (r.actor_type === 'user')) &&
     (!problemsOnly.value || PROBLEM.has(r.outcome)) &&
+    (!day.value || dayKey(r.created_at) === day.value) &&
     (!q || [summaryOf(r), r.action, r.entity_id, moduleLabel(r.module), r.actor_type === 'user' ? userName(r.actor_id) : t('auditLog.list.system'),
       r.reason_code, r.request_id, r.correlation_id].some((v) => String(v || '').toLowerCase().includes(q)))
   )
@@ -179,15 +214,17 @@ const chips = computed(() => {
   if (filters.outcome) c.push({ key: 'o', label: outcomeLabel(filters.outcome), remove: () => (filters.outcome = '') })
   if (actorKind.value) c.push({ key: 'a', label: t('auditLog.kpi.byUser'), remove: () => (actorKind.value = '') })
   if (problemsOnly.value) c.push({ key: 'p', label: t('auditLog.kpi.problems'), remove: () => (problemsOnly.value = false) })
+  if (day.value) c.push({ key: 'd', label: formatDayKey(day.value), remove: () => (day.value = '') })
   return c
 })
 
-function clearLocal() { search.value = ''; actorKind.value = ''; problemsOnly.value = false }
+function clearLocal() { search.value = ''; actorKind.value = ''; problemsOnly.value = false; day.value = '' }
 function clearAll() { clearLocal(); filters.module = ''; filters.entity_type = ''; filters.outcome = '' }
 function toggleFilter(key, value) { filters[key] = filters[key] === value ? '' : value }
 
 async function fetchBatch(next) {
   loading.value = true
+  reloading.value = !next
   error.value = ''
   try {
     const result = await props.controller.fetchEvents({
@@ -201,9 +238,10 @@ async function fetchBatch(next) {
     error.value = cause?.message || cause?.error || t('auditLog.list.loadError')
   } finally {
     loading.value = false
+    reloading.value = false
   }
 }
-function reload() { now.value = new Date(); range = periodRange(period.value, now.value); cursor.value = null; fetchBatch(false) }
+function reload() { now.value = new Date(); range = periodRange(period.value, now.value); cursor.value = null; day.value = ''; fetchBatch(false) }
 function loadMore() { if (hasMore.value && !loading.value) fetchBatch(true) }
 function openDetail(row) { router.push({ name: 'AuditLogDetail', params: { id: row.id }, query: { created_at: row.created_at } }) }
 

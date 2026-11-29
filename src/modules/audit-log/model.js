@@ -98,6 +98,39 @@ export function displayValue(value) {
 
 export const fieldLabel = (key) => labelOr(`auditLog.fieldName.${key}`, key)
 
+/** Bidang berisi ID pengguna Keycloak: ditampilkan sebagai nama. */
+export const USER_FIELDS = new Set(['user_id', 'reported_by', 'reviewed_by', 'created_by', 'updated_by', 'actor_id'])
+/** Bidang kode status penugasan (labor_plan.is_accept / master type_of_accept). */
+const STATUS_FIELDS = new Set(['is_accept'])
+
+/**
+ * Nilai bidang untuk dibaca manusia. userName(id) dari useUserNames dipakai untuk
+ * bidang pengguna; kode status penugasan diberi labelnya (mis. 5 -> "Disetujui (5)").
+ */
+export function readableValue(key, value, userName) {
+  if (value === null || value === undefined || value === '') return '—'
+  if (USER_FIELDS.has(key) && userName) return userName(value)
+  if (STATUS_FIELDS.has(key)) {
+    const k = `auditLog.taskStatus.${value}`
+    return te(k) ? `${t(k)} (${value})` : String(value)
+  }
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return formatAuditDate(value, true)
+  return displayValue(value)
+}
+
+/** Kunci hari (YYYY-MM-DD, WIB) untuk grafik per hari. */
+export function dayKey(value) {
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+}
+
+export function formatDayKey(key) {
+  if (!key) return '—'
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString(currentIntlLocale(), { day: 'numeric', month: 'short' })
+}
+
 /**
  * Baris perubahan untuk tampilan "sebelum → sesudah". Untuk ubah: bidang di
  * changed_fields (atau yang nilainya berbeda); tambah/hapus: semua bidang.
@@ -117,6 +150,8 @@ export function diffRows(event) {
     before: before ? before[key] : undefined,
     after: after ? after[key] : undefined,
     hasBefore: Boolean(before),
-    hasAfter: Boolean(after)
+    hasAfter: Boolean(after),
+    // Bidang tercatat berubah tetapi nilainya tidak direkam trigger audit.
+    missing: Boolean(before && after) && !(key in before) && !(key in after)
   }))
 }

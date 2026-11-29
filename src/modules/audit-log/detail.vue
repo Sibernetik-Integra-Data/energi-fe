@@ -41,8 +41,11 @@
                   <tbody>
                     <tr v-for="c in changes" :key="c.key">
                       <td><b>{{ c.label }}</b><small v-if="c.label !== c.key"><code>{{ c.key }}</code></small></td>
-                      <td v-if="hasBefore" class="al-old"><span class="al-val">{{ displayValue(c.before) }}</span></td>
-                      <td v-if="hasAfter" class="al-new"><span class="al-val">{{ displayValue(c.after) }}</span></td>
+                      <td v-if="c.missing" :colspan="(hasBefore ? 1 : 0) + (hasAfter ? 1 : 0)" class="md-muted al-missing">{{ t('auditLog.detail.notRecorded') }}</td>
+                      <template v-else>
+                        <td v-if="hasBefore" class="al-old"><span class="al-val">{{ readableValue(c.key, c.before, userName) }}</span></td>
+                        <td v-if="hasAfter" class="al-new"><span class="al-val">{{ readableValue(c.key, c.after, userName) }}</span></td>
+                      </template>
                     </tr>
                   </tbody>
                 </table>
@@ -89,7 +92,7 @@ import { useAppStore } from '../../stores'
 import { useUserNames } from '../../auth/useUserNames'
 import { navigation as sharedNavigation } from '../shared/navigation'
 import { MdPage, MdBadge, MdIcon } from '../shared/masterdata-ui'
-import { OUTCOME_TONE, diffRows, displayValue, entityLabel, formatAuditDate, moduleLabel, outcomeLabel, summaryOf } from './model'
+import { OUTCOME_TONE, diffRows, displayValue, entityLabel, formatAuditDate, moduleLabel, outcomeLabel, readableValue, summaryOf } from './model'
 
 const props = defineProps({ controller: { type: Object, required: true } })
 const { t } = useI18n()
@@ -153,6 +156,7 @@ onMounted(async () => {
 .al-old .al-val { background: var(--danger-soft, #fee2e2); color: var(--danger, #b91c1c); text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 .al-new .al-val { background: var(--success-soft, #dcfce7); color: var(--success, #15803d); }
 .al-none { margin: 0; font-size: 13px; }
+.al-missing { font-size: 12px; font-style: italic; }
 .al-tech summary { cursor: pointer; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
 .al-tech[open] summary { margin-bottom: 12px; }
 .al-raw { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 12px; }

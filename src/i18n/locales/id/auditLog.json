@@ -124,7 +124,12 @@
       "review_notes": "Catatan verifikasi",
       "reported_at": "Waktu lapor",
       "reviewed_at": "Waktu verifikasi",
-      "quantity": "Jumlah"
+      "quantity": "Jumlah",
+      "reported_by": "Dilaporkan oleh",
+      "reviewed_by": "Diverifikasi oleh",
+      "report_photos": "Foto laporan",
+      "created_by": "Dibuat oleh",
+      "updated_by": "Diubah oleh"
     },
     "detail": {
       "title": "Detail Jejak Audit",
@@ -142,7 +147,8 @@
       "deletedFields": "data dihapus, {n} bidang",
       "incomplete": "ID dan waktu kejadian tidak lengkap. Buka detail dari daftar Jejak Audit.",
       "notFound": "Kejadian tidak ditemukan.",
-      "loadError": "Gagal memuat detail kejadian."
+      "loadError": "Gagal memuat detail kejadian.",
+      "notRecorded": "Berubah, tetapi nilainya tidak direkam pada kejadian ini."
     },
     "field": {
       "createdAt": "Waktu dicatat (WIB)",
@@ -161,6 +167,21 @@
       "operationId": "Operation ID",
       "ipAddress": "Alamat IP",
       "source": "Sumber"
+    },
+    "taskStatus": {
+      "0": "Baru",
+      "1": "Diterima",
+      "2": "Ditolak",
+      "3": "Selesai",
+      "4": "Dibatalkan",
+      "5": "Disetujui"
+    },
+    "chart": {
+      "title": "Kejadian per hari",
+      "subtitle": "{n} kejadian dimuat, {d} hari terakhir yang ada datanya",
+      "user": "Oleh pengguna",
+      "system": "Otomatis (sistem)",
+      "barAria": "{day}: {n} kejadian ({u} pengguna, {s} sistem, {p} gagal/perlu dicek)"
     }
   }
 }
