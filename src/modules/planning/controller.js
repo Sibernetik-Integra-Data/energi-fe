@@ -1,4 +1,4 @@
-import { createPlanningModel, loadPlannings, loadSensusOptions, loadSensusDetails, loadAktifitasOptions, createPlanning, updatePlanning, deletePlanning, countPlanningTasks } from './model'
+import { createPlanningModel, loadPlannings, loadSensusOptions, loadSensusDetails, loadAktifitasOptions, createPlanning, updatePlanning, deletePlanning, countPlanningTasks, loadSensusCatalog } from './model'
 
 export function createPlanningController() {
   const model = createPlanningModel()
@@ -43,6 +43,10 @@ export function createPlanningController() {
     return deletePlanning(id)
   }
 
+  async function fetchSensusCatalog() {
+    return loadSensusCatalog()
+  }
+
   async function countTasks(planId) {
     return countPlanningTasks(planId)
   }
@@ -58,6 +62,7 @@ export function createPlanningController() {
     savePlanning,
     editPlanning,
     removePlanning,
-    countTasks
+    countTasks,
+    fetchSensusCatalog
   }
 }

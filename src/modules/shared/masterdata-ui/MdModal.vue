@@ -5,7 +5,7 @@
         :is="asForm ? 'form' : 'div'"
         ref="box"
         class="md-modal"
-        :class="{ 'md-modal--sm': size === 'sm' }"
+        :class="{ 'md-modal--sm': size === 'sm', 'md-modal--lg': size === 'lg' }"
         :role="alert ? 'alertdialog' : 'dialog'"
         aria-modal="true"
         :aria-labelledby="titleId"

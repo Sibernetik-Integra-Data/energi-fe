@@ -170,6 +170,9 @@
 .md-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
 .md-modal { width: 100%; max-width: 560px; background: var(--surface); border-radius: 20px; box-shadow: 0 30px 70px rgba(15, 23, 42, .3); border: 1px solid var(--border); max-height: calc(100vh - 32px); display: flex; flex-direction: column; color: var(--text); }
 .md-modal--sm { max-width: 440px; }
+/* lg: formulir panjang satu kolom (mis. Tambah Rencana). */
+.md-modal--lg { max-width: 780px; }
+.md-modal--lg .md-modal__body { grid-template-columns: 1fr; }
 .md-modal__head { padding: 20px 24px 8px; display: flex; gap: 12px; align-items: flex-start; }
 .md-modal__head h3 { margin: 0; font-size: 18px; font-weight: 700; }
 .md-modal__head p { margin: 4px 0 0; color: var(--text-muted); font-size: 13.5px; }

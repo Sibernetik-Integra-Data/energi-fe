@@ -1,6 +1,8 @@
 import { signedApiFetch } from '../../api/fetch'
 import { navigation as sharedNavigation } from '../shared/navigation'
 import i18n, { currentIntlLocale } from '../../i18n'
+import { groupKeyOf } from '../dashboard/model'
+import { buildCatalog, laborProgress } from './planData'
 
 const t = (...args) => i18n.global.t(...args)
 
@@ -78,6 +80,10 @@ function mapPlanningItem(p) {
     sensusId: p.id_sensus || '',
     jobType: p.sensus_detail?.type_of_work?.name || '',
     groupOfWork: p.sensus_detail?.type_of_work?.group_of_work_name || '',
+    group: groupKeyOf(p.sensus_detail?.type_of_work),
+    sensusDate: toDateOnlyString(p.sensus_date),
+    sensusDescription: p.sensus_detail?.description || '',
+    progress: laborProgress(p.labors),
     blocks: normalizeBlockNames(rawBlocks),
     locations: buildLocations(rawBlocks),
     startDate: toDateOnlyString(p.start_date),
@@ -170,6 +176,16 @@ export async function loadSensusDetails(idSensus) {
     }
   }
   return options
+}
+
+/**
+ * Katalog sensus untuk formulir Tambah Rencana: satu permintaan /sensus berisi rincian,
+ * aktivitas, blok/petak, TPH, dan planning per rincian. Untuk data besar sebaiknya disaring
+ * di server (mis. hanya sensus yang masih punya rincian belum direncanakan).
+ */
+export async function loadSensusCatalog() {
+  const resp = await signedApiFetch('/sensus?page=1&limit=500', { method: 'GET' })
+  return buildCatalog(Array.isArray(resp?.data) ? resp.data : [], groupKeyOf, buildLocations)
 }
 
 export async function loadAktifitasOptions() {
