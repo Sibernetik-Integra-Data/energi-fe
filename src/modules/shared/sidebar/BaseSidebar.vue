@@ -76,7 +76,7 @@
 
           <!-- Sub-items -->
           <div v-if="isExpanded(item) && !isCollapsed"
-            class="mb-1 ml-9.5 mt-0.5 flex flex-col border-l border-black/8 pl-2">
+            :class="['mb-1 mt-0.5 flex flex-col border-l border-black/8', item.children.some(hasChildren) ? 'ml-5 pl-1' : 'ml-9.5 pl-2']">
             <template v-for="child in item.children" :key="getItemKey(child)">
             <!-- Sub-kelompok (tingkat ketiga), mis. kelompok Data Master -->
             <template v-if="hasChildren(child)">
@@ -90,13 +90,13 @@
                 <span class="sidebar-icon grid h-6 w-6 shrink-0 place-items-center text-current">
                   <SidebarEmojiIcon :item="child" :size="18" :active="isItemActive(child)" :just-on="false" />
                 </span>
-                <span class="flex-1 truncate text-[13.5px] font-semibold leading-snug tracking-[-0.01em]">{{ labelOf(child) }}</span>
+                <span class="flex-1 line-clamp-2 text-[13.5px] font-semibold leading-snug tracking-[-0.01em]" :title="labelOf(child)">{{ labelOf(child) }}</span>
                 <span class="text-[11px] font-semibold text-(--text-soft)">{{ child.children.length }}</span>
                 <span :class="['inline-grid h-4 w-4 place-items-center transition-transform duration-150', isExpanded(child) ? 'rotate-180' : 'rotate-0']">
                   <BaseIcon name="chevron-down" :size="12" />
                 </span>
               </button>
-              <div v-if="isExpanded(child)" class="mb-1 ml-5 flex flex-col border-l border-black/8 pl-2">
+              <div v-if="isExpanded(child)" class="mb-1 ml-4 flex flex-col border-l border-black/8 pl-1.5">
                 <button v-for="leaf in child.children" :key="getItemKey(leaf)" type="button" :class="[
                   'sidebar-item-button',
                   'group relative flex w-full appearance-none items-center gap-2 border-0 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-(--brand) min-h-8 rounded-lg px-2.5 py-1 cursor-pointer',
@@ -108,7 +108,7 @@
                   <span v-if="leaf.icon || emojiForItem(leaf)" class="sidebar-icon grid h-5 w-5 shrink-0 place-items-center text-current">
                     <SidebarEmojiIcon :item="leaf" :size="16" :active="isChildActive(leaf)" :just-on="isJustSelected(leaf)" />
                   </span>
-                  <span :class="['truncate text-[13.5px] font-medium leading-snug tracking-[-0.01em]', isChildActive(leaf) ? 'text-(--brand)' : 'text-current']">{{ labelOf(leaf) }}</span>
+                  <span :class="['line-clamp-2 text-[13.5px] font-medium leading-snug tracking-[-0.01em]', isChildActive(leaf) ? 'text-(--brand)' : 'text-current']" :title="labelOf(leaf)">{{ labelOf(leaf) }}</span>
                 </button>
               </div>
             </template>
