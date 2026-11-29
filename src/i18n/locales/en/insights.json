@@ -3,25 +3,58 @@
     "eyebrow": "Estate · Overview",
     "loadFailed": "The summary and charts could not be loaded. The list below still works.",
     "clickHint": "Click a bar to see its details.",
-    "task": { "approved": "Approved", "waiting": "Awaiting review", "open": "Not reported", "count": "{approved} approved, {waiting} awaiting review, {open} not reported" },
-    "view": { "planned": "Planned", "in_progress": "Running", "late": "Late", "done": "Done" },
+    "task": {
+      "approved": "Approved",
+      "waiting": "Awaiting review",
+      "open": "Not reported",
+      "count": "{approved} approved, {waiting} awaiting review, {open} not reported"
+    },
+    "view": {
+      "planned": "Planned",
+      "in_progress": "Running",
+      "late": "Late",
+      "done": "Done"
+    },
     "work": {
-      "active": "Active plans", "lateSub": "{n} late", "noLate": "Nothing is late",
-      "unplanned": "Not planned yet", "unplannedSub": "Census items without a plan", "openPlanning": "Open Planning",
-      "waiting": "Awaiting review", "waitingSub": "Worker reports for the Foreman",
-      "approved": "Approved tasks", "workersSub": "{n} tasks in active plans",
-      "dailyTitle": "Worker tasks per day", "dailySub": "Last {n} days",
-      "progressTitle": "Active plan progress", "progressSub": "{n} plans, soonest to finish on the left", "noActive": "No active plans yet",
-      "noTasksDay": "{day}: no worker tasks.", "noTasks": "no worker tasks yet", "until": "until {date}"
+      "active": "Active plans",
+      "lateSub": "{n} late",
+      "noLate": "Nothing is late",
+      "unplanned": "Not planned yet",
+      "unplannedSub": "Census items without a plan",
+      "openPlanning": "Open Planning",
+      "waiting": "Awaiting review",
+      "waitingSub": "Worker reports for the Foreman",
+      "approved": "Approved tasks",
+      "workersSub": "{n} tasks in active plans",
+      "dailyTitle": "Worker tasks per day",
+      "dailySub": "Last {n} days",
+      "progressTitle": "Active plan progress",
+      "progressSub": "{n} plans, soonest to finish on the left",
+      "noActive": "No active plans yet",
+      "noTasksDay": "{day}: no worker tasks.",
+      "noTasks": "no worker tasks yet",
+      "until": "until {date}",
+      "emptyDaily": "No worker tasks in the last 14 days.",
+      "emptyProgress": "Active plans have no worker tasks yet."
     },
     "sensus": {
-      "total": "Censuses", "recentSub": "{n} in the last 30 days",
-      "details": "Census items", "detailsSub": "One activity on several plots",
-      "planned": "Planned", "plannedSub": "{n}% of all items",
+      "total": "Censuses",
+      "recentSub": "{n} in the last 30 days",
+      "details": "Census items",
+      "detailsSub": "One activity on several plots",
+      "planned": "Planned",
+      "plannedSub": "{n}% of all items",
       "unplanned": "Not planned yet",
-      "dailyTitle": "Census items per day", "groupTitle": "Items per work group", "groupSub": "All censuses",
-      "legendPlanned": "Planned", "legendUnplanned": "Not planned yet",
-      "count": "{n} items ({planned} planned, {unplanned} not yet)", "noneDay": "{day}: no census.", "otherGroup": "Other"
+      "dailyTitle": "Census items per day",
+      "groupTitle": "Items per work group",
+      "groupSub": "All censuses",
+      "legendPlanned": "Planned",
+      "legendUnplanned": "Not planned yet",
+      "count": "{n} items ({planned} planned, {unplanned} not yet)",
+      "noneDay": "{day}: no census.",
+      "otherGroup": "Other",
+      "emptyDaily": "No census in the last 14 days.",
+      "emptyGroups": "No census items yet."
     }
   }
 }

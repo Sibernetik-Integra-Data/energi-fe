@@ -25,16 +25,22 @@
 
         <div v-if="data" class="ins-charts">
             <div>
-                <MdBarChart :title="t('insights.work.dailyTitle')" :subtitle="t('insights.work.dailySub', { n: data.daily.length })"
+                <div class="ins-chart-wrap">
+                    <MdBarChart :title="t('insights.work.dailyTitle')" :subtitle="t('insights.work.dailySub', { n: data.daily.length })"
                     :legend="taskLegend" :bars="dailyBars" :selected="pickedDay ? [pickedDay] : []"
                     @toggle="pickedDay = pickedDay === $event ? '' : $event" />
+                    <p v-if="emptyMsg[0]" class="ins-empty">{{ emptyMsg[0] }}</p>
+                </div>
                 <p class="ins-detail" role="status">{{ dayDetail }}</p>
             </div>
             <div>
-                <MdBarChart :title="t('insights.work.progressTitle')"
+                <div class="ins-chart-wrap">
+                    <MdBarChart :title="t('insights.work.progressTitle')"
                     :subtitle="data.progress.length ? t('insights.work.progressSub', { n: data.progress.length }) : t('insights.work.noActive')"
                     :legend="taskLegend" :bars="progressBars" :selected="pickedPlan ? [pickedPlan] : []"
                     @toggle="pickedPlan = pickedPlan === $event ? '' : $event" />
+                    <p v-if="emptyMsg[1]" class="ins-empty">{{ emptyMsg[1] }}</p>
+                </div>
                 <p class="ins-detail" role="status">{{ planDetail }}</p>
             </div>
         </div>
@@ -101,6 +107,14 @@ const progressBars = computed(() => (data.value?.progress || []).map((p) => ({
     ariaLabel: `${planLabel(p)}: ${countText(p)}`,
     segments: segments(p)
 })))
+
+const emptyMsg = computed(() => {
+    if (!data.value) return []
+    const daily = data.value.daily.some((d) => sumOf(d) > 0) ? '' : t('insights.work.emptyDaily')
+    const plans = data.value.progress
+    const progress = !plans.length ? t('insights.work.noActive') : plans.some((p) => sumOf(p) > 0) ? '' : t('insights.work.emptyProgress')
+    return [daily, progress]
+})
 
 const dayDetail = computed(() => {
     const d = data.value?.daily.find((x) => x.key === pickedDay.value)

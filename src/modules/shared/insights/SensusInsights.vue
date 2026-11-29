@@ -25,15 +25,21 @@
 
         <div v-if="data" class="ins-charts">
             <div>
-                <MdBarChart :title="t('insights.sensus.dailyTitle')" :subtitle="t('insights.work.dailySub', { n: data.daily.length })"
+                <div class="ins-chart-wrap">
+                    <MdBarChart :title="t('insights.sensus.dailyTitle')" :subtitle="t('insights.work.dailySub', { n: data.daily.length })"
                     :legend="legend" :bars="dailyBars" :selected="pickedDay ? [pickedDay] : []"
                     @toggle="pickedDay = pickedDay === $event ? '' : $event" />
+                    <p v-if="emptyMsg[0]" class="ins-empty">{{ emptyMsg[0] }}</p>
+                </div>
                 <p class="ins-detail" role="status">{{ dayDetail }}</p>
             </div>
             <div>
-                <MdBarChart :title="t('insights.sensus.groupTitle')" :subtitle="t('insights.sensus.groupSub')"
+                <div class="ins-chart-wrap">
+                    <MdBarChart :title="t('insights.sensus.groupTitle')" :subtitle="t('insights.sensus.groupSub')"
                     :legend="legend" :bars="groupBars" :selected="pickedGroup ? [pickedGroup] : []"
                     @toggle="pickedGroup = pickedGroup === $event ? '' : $event" />
+                    <p v-if="emptyMsg[1]" class="ins-empty">{{ emptyMsg[1] }}</p>
+                </div>
                 <p class="ins-detail" role="status">{{ groupDetail }}</p>
             </div>
         </div>
@@ -89,6 +95,12 @@ const dailyBars = computed(() => (data.value?.daily || []).map((d) => ({
 const groupBars = computed(() => (data.value?.groups || []).map((g) => ({
     key: g.key, label: groupName(g.key), ariaLabel: `${groupName(g.key)}: ${countText(g)}`, segments: segments(g)
 })))
+
+const emptyMsg = computed(() => {
+    if (!data.value) return []
+    const has = (list) => list.some((r) => r.planned + r.unplanned > 0)
+    return [has(data.value.daily) ? '' : t('insights.sensus.emptyDaily'), has(data.value.groups) ? '' : t('insights.sensus.emptyGroups')]
+})
 
 const dayDetail = computed(() => {
     const d = data.value?.daily.find((x) => x.key === pickedDay.value)
