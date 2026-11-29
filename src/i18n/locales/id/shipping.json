@@ -55,7 +55,7 @@
       "less": "Kurang {value}", "more": "Lebih {value}"
     },
     "trip": {
-      "title": "Trip Pengiriman", "id": "Trip {id}", "startDate": "Tanggal Mulai", "endDate": "Tanggal Selesai",
+      "title": "Trip Pengiriman", "id": "Trip {id}", "startDate": "Tanggal Kirim",
       "volume": "Volume", "driver": "Pengemudi"
     },
     "detail": {

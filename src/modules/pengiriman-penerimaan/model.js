@@ -117,7 +117,7 @@ function mapTrip(trip = {}) {
   return {
     id: trip.id,
     startTime: formatDate(trip.start_time),
-    endTime: formatDate(trip.end_time),
+    createdAt: formatDateTime(trip.created_at),
     originName: trip.origin_name || '-',
     destinationName: trip.destination_name || '-',
     driverName: trip.driver_name || '-',

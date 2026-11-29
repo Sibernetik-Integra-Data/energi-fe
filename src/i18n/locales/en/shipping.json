@@ -89,8 +89,7 @@
     "trip": {
       "title": "Shipping trip",
       "id": "Trip {id}",
-      "startDate": "Start date",
-      "endDate": "End date",
+      "startDate": "Shipping date",
       "volume": "Volume",
       "driver": "Driver"
     },

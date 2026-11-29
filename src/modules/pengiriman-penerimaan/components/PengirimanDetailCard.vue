@@ -13,12 +13,12 @@
             <div class="grid grid-cols-[140px_1fr] gap-y-3">
                 <span class="text-(--text-muted)">{{ t('shipping.trip.startDate') }}</span>
                 <span class="text-(--text)">{{ detail.startTime }}</span>
-                <span class="text-(--text-muted)">{{ t('shipping.trip.endDate') }}</span>
-                <span class="text-(--text)">{{ detail.endTime }}</span>
                 <span class="text-(--text-muted)">{{ t('shipping.fields.origin') }}</span>
                 <span class="text-(--text)">{{ detail.originName }}</span>
                 <span class="text-(--text-muted)">{{ t('shipping.fields.destination') }}</span>
                 <span class="text-(--text)">{{ detail.destinationName }}</span>
+                <span class="text-(--text-muted)">{{ t('shipping.receipt.recordedAt') }}</span>
+                <span class="text-(--text)">{{ detail.createdAt }}</span>
             </div>
             <div class="grid grid-cols-[140px_1fr] gap-y-3">
                 <span class="text-(--text-muted)">{{ t('shipping.trip.volume') }}</span>
