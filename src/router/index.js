@@ -19,6 +19,7 @@ import DestinationModule from '../modules/masterdata/destination'
 import FullfilMappingModule from '../modules/masterdata/fullfil-mapping'
 import FullfilParamsModule from '../modules/masterdata/fullfil-params'
 import FullfilPaymentModule from '../modules/masterdata/fullfil-payment'
+import WageRuleModule from '../modules/masterdata/wage-rule'
 import MasterDataModule from '../modules/masterdata'
 import TypeOfAcceptModule from '../modules/masterdata/type-of-accept'
 import TypeOfComponentModule from '../modules/masterdata/type-of-component'
@@ -192,6 +193,10 @@ const routes = [
     meta: { ...(route.meta || {}), requiresAuth: true }
   })),
   ...FullfilPaymentModule.routes.map(route => ({
+    ...route,
+    meta: { ...(route.meta || {}), requiresAuth: true }
+  })),
+  ...WageRuleModule.routes.map(route => ({
     ...route,
     meta: { ...(route.meta || {}), requiresAuth: true }
   })),

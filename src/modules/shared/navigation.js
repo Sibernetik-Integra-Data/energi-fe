@@ -33,6 +33,7 @@ export const navigation = [
       { label: 'Pemetaan Kebutuhan', icon: 'database', to: '/master-data/fullfil-mapping', order: 140 },
       { label: 'Parameter Kebutuhan', icon: 'database', to: '/master-data/fullfil-params', order: 150 },
       { label: 'Pembayaran Kebutuhan', icon: 'database', to: '/master-data/fullfil-payment', order: 160 },
+      { label: 'Aturan Upah', icon: 'database', to: '/master-data/wage-rule', order: 170 },
     ]
   },
   { label: 'Bantuan', icon: 'list-check', to: '/bantuan', compact: true }

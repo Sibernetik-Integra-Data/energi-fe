@@ -28,6 +28,10 @@
     "SENSUS_PLANNED_LOCKED": "Penugasan sensus sudah masuk planning; aktivitas dan lokasinya tidak bisa diubah.",
     "UNKNOWN_DESTINATION_TYPE": "Tipe tujuan tidak dikenal.",
     "INVALID_GROUP_OF_WORK": "Kelompok pekerjaan tidak valid.",
-    "INTERNAL": "Terjadi kesalahan di server. Coba lagi nanti."
+    "INTERNAL": "Terjadi kesalahan di server. Coba lagi nanti.",
+    "WAGE_RULE_INVALID_CODE": "Kode aturan harus huruf besar, angka, atau garis bawah.",
+    "WAGE_RULE_INVALID_CHOICE": "Nilai harus salah satu dari: {allowed}.",
+    "WAGE_RULE_INVALID_PERIOD": "Tanggal akhir tidak boleh sebelum tanggal mulai.",
+    "WAGE_RULE_IMMUTABLE": "Kode, lingkup pekerjaan, dan jenis nilai tidak bisa diubah; buat aturan atau versi baru."
   }
 }

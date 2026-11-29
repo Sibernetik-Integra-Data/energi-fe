@@ -29,7 +29,8 @@ export const NAV_KEY_BY_PATH = {
   '/master-data/pekerja': 'nav.pekerja',
   '/master-data/fullfil-mapping': 'nav.fullfilMapping',
   '/master-data/fullfil-params': 'nav.fullfilParams',
-  '/master-data/fullfil-payment': 'nav.fullfilPayment'
+  '/master-data/fullfil-payment': 'nav.fullfilPayment',
+  '/master-data/wage-rule': 'nav.wageRule'
 }
 
 /** Label menu untuk bahasa aktif. `t`/`locale` dari useI18n(). */

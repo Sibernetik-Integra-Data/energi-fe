@@ -28,6 +28,10 @@
     "SENSUS_PLANNED_LOCKED": "This census assignment is already planned; its activity and location cannot be changed.",
     "UNKNOWN_DESTINATION_TYPE": "Unknown destination type.",
     "INVALID_GROUP_OF_WORK": "Invalid work group.",
-    "INTERNAL": "Something went wrong on the server. Please try again later."
+    "INTERNAL": "Something went wrong on the server. Please try again later.",
+    "WAGE_RULE_INVALID_CODE": "Rule code must be uppercase letters, digits or underscores.",
+    "WAGE_RULE_INVALID_CHOICE": "Value must be one of: {allowed}.",
+    "WAGE_RULE_INVALID_PERIOD": "End date cannot be before the start date.",
+    "WAGE_RULE_IMMUTABLE": "Code, work scope and value type cannot be changed; create a new rule or version."
   }
 }
