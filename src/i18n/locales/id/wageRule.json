@@ -99,6 +99,9 @@
     "toastDeleted": "Aturan upah dihapus.",
     "loadFailed": "Gagal memuat aturan upah.",
     "saveFailed": "Gagal menyimpan aturan upah.",
-    "deleteFailed": "Gagal menghapus aturan upah."
+    "deleteFailed": "Gagal menghapus aturan upah.",
+    "chartTitle": "Aturan per lingkup pekerjaan",
+    "chartSubtitle": "{n} versi di {g} lingkup",
+    "barAria": "{label}: {n} versi ({c} berlaku, {u} akan berlaku, {h} riwayat)"
   }
 }

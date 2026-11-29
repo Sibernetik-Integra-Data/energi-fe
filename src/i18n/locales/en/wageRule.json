@@ -99,6 +99,9 @@
     "toastDeleted": "Wage rule deleted.",
     "loadFailed": "Failed to load wage rules.",
     "saveFailed": "Failed to save the wage rule.",
-    "deleteFailed": "Failed to delete the wage rule."
+    "deleteFailed": "Failed to delete the wage rule.",
+    "chartTitle": "Rules per work scope",
+    "chartSubtitle": "{n} versions across {g} scopes",
+    "barAria": "{label}: {n} versions ({c} in effect, {u} upcoming, {h} history)"
   }
 }

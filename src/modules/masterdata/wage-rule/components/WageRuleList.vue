@@ -12,8 +12,17 @@
       <MdKpi icon="bookmark" tone="warning" :label="t('wageRule.kpi.undecided')" :value="undecidedCount" :sub="t('wageRule.kpi.undecidedSub')"
         action :pressed="filterUndecided" @select="filterUndecided = !filterUndecided" />
       <MdKpi icon="layers" tone="brand" :label="t('wageRule.kpi.history')" :value="countStatus('history') + countStatus('upcoming')"
-        :sub="t('wageRule.kpi.historySub', { n: countStatus('upcoming') })" action :pressed="onlyStatus('history')" @select="quickStatus('history')" />
+        :sub="t('wageRule.kpi.historySub', { n: countStatus('upcoming') })" action :pressed="onlyNotCurrent" @select="quickNotCurrent" />
     </div>
+
+    <MdBarChart
+      v-if="bars.length"
+      :title="t('wageRule.chartTitle')"
+      :subtitle="t('wageRule.chartSubtitle', { n: rows.length, g: scopeKeys.length })"
+      :legend="STATUSES.map((s) => ({ label: t(`wageRule.status.${s}`), color: STATUS_COLOR[s] }))"
+      :bars="bars"
+      :selected="filterScope"
+      @toggle="toggleScope" />
 
     <MdDataTable
       ref="table"
@@ -112,7 +121,7 @@ import { createWageRule, deleteWageRule, isUndecided, listTypeOfUnits, listTypeO
 import { useToast } from '../../../../utils/toast'
 import { useUserNames } from '../../../../auth/useUserNames'
 import { useCanManageMasterData } from '../../../../auth/useMasterAccess'
-import { MdPage, MdKpi, MdDataTable, MdDropdown, MdBadge, MdConfirm, MdIcon } from '../../../shared/masterdata-ui'
+import { MdPage, MdKpi, MdBarChart, MdDataTable, MdDropdown, MdBadge, MdConfirm, MdIcon } from '../../../shared/masterdata-ui'
 
 // Aturan perhitungan upah. Owner/Admin boleh mengubah; peran lain hanya melihat
 // (server tetap memeriksa). Ubah aturan ke depan dengan "Versi baru" agar upah
@@ -123,6 +132,7 @@ const { userName } = useUserNames()
 const { show: showToast } = useToast()
 
 const STATUSES = ['current', 'upcoming', 'history']
+const STATUS_COLOR = { current: 'var(--success)', upcoming: 'var(--info, #3b82f6)', history: '#94a3b8' }
 const columns = computed(() => [
   { key: 'code', label: t('wageRule.col.rule'), sortValue: (r) => `${r.name}` },
   { key: 'scope', label: t('wageRule.col.scope'), sortValue: (r) => scopeName(r) },
@@ -192,6 +202,24 @@ const chips = computed(() => {
 function clearAll() { search.value = ''; filterScope.value = []; filterStatus.value = []; filterUndecided.value = false }
 const onlyStatus = (s) => filterStatus.value.length === 1 && filterStatus.value[0] === s
 function quickStatus(s) { filterStatus.value = onlyStatus(s) ? [] : [s] }
+// Kartu "Riwayat & akan datang" menghitung keduanya, jadi filternya juga keduanya.
+const onlyNotCurrent = computed(() => filterStatus.value.length === 2 && ['upcoming', 'history'].every((s) => filterStatus.value.includes(s)))
+function quickNotCurrent() { filterStatus.value = onlyNotCurrent.value ? [] : ['upcoming', 'history'] }
+function toggleScope(k) { filterScope.value = filterScope.value.includes(k) ? filterScope.value.filter((x) => x !== k) : [...filterScope.value, k] }
+
+// Diagram: jumlah versi per lingkup pekerjaan, bertumpuk menurut status.
+const bars = computed(() => scopeKeys.value
+  .map((k) => {
+    const inScope = rows.value.filter((r) => String(r.tow_id ?? '') === k)
+    const label = k ? scopeName({ tow_id: Number(k) }) : t('wageRule.allWork')
+    const n = (s) => inScope.filter((r) => statusOf(r) === s).length
+    return {
+      key: k, label,
+      ariaLabel: t('wageRule.barAria', { label, n: inScope.length, c: n('current'), u: n('upcoming'), h: n('history') }),
+      segments: STATUSES.map((s) => ({ value: n(s), color: STATUS_COLOR[s] }))
+    }
+  })
+  .sort((a, b) => String(a.label).localeCompare(String(b.label), 'id')))
 
 async function load() {
   loading.value = true; error.value = null
