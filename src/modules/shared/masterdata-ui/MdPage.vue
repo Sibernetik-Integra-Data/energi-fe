@@ -2,7 +2,7 @@
   <div class="md-page">
     <section class="md-hero">
       <nav class="md-crumb" :aria-label="t('mdui.breadcrumb')">
-        <span>{{ t('mdui.masterData') }}</span><span aria-hidden="true">/</span><b>{{ title }}</b>
+        <span>{{ crumb ?? t('mdui.masterData') }}</span><span aria-hidden="true">/</span><b>{{ title }}</b>
       </nav>
       <div class="md-head">
         <div>
@@ -28,6 +28,8 @@ const { t } = useI18n()
 
 defineProps({
   title: { type: String, required: true },
-  description: { type: String, default: '' }
+  description: { type: String, default: '' },
+  // Remah di atas judul; bawaan "Data Master" (halaman lain, mis. Jejak Audit, bisa mengganti).
+  crumb: { type: String, default: undefined }
 })
 </script>
