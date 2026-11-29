@@ -116,6 +116,15 @@
       "tripUnit": "trips",
       "totalShipped": "Total shipped",
       "totalReceived": "Total received"
+    },
+    "chart": {
+      "title": "Shipped volume per day",
+      "subtitle": "Last {days} days · {n} trips",
+      "received": "Received",
+      "pending": "Not received",
+      "dayDetail": "{day}: {n} trips, shipped {shipped}, received {received}.",
+      "barAria": "{day}: {n} trips, received {received}, not received {pending}",
+      "empty": "No shipments in this period."
     }
   }
 }

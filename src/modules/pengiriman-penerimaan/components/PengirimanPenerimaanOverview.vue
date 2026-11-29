@@ -38,6 +38,8 @@
         </PengirimanPenerimanCard>
     </div>
 
+    <PengirimanChart :chart="chart" />
+
     <PengirimanPenerimaanList :items="items" :loading="loading" :total-items="totalItems"
         :current-page="currentPage" :page-size="pageSize" :total-pages="totalPages"
         :visible-pages="visiblePages" @view="$emit('view', $event)"
@@ -49,6 +51,7 @@
 import { useI18n } from 'vue-i18n'
 import BaseIcon from '../../shared/icon'
 import PengirimanPenerimanCard from './PengirimanPenerimanCard.vue'
+import PengirimanChart from './PengirimanChart.vue'
 import PengirimanPenerimaanList from './PengirimanPenerimaanList.vue'
 
 const { t } = useI18n()
@@ -64,7 +67,8 @@ defineProps({
     totalPages: { type: Number, default: 1 },
     visiblePages: { type: Array, default: () => [] },
     statusFilters: { type: Array, default: () => [] },
-    status: { type: String, default: '' }
+    status: { type: String, default: '' },
+    chart: { type: Object, default: null }
 })
 
 defineEmits(['view', 'update:status', 'update:currentPage', 'update:pageSize'])

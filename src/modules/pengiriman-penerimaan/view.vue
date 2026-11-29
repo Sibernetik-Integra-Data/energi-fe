@@ -20,7 +20,7 @@
                     <PengirimanPenerimaanOverview :intro="intro" :summary="summary" :items="items"
                         :loading="loading" :total-items="totalItems" :current-page="currentPage"
                         :page-size="pageSize" :total-pages="totalPages" :visible-pages="visiblePages"
-                        :status-filters="statusFilters" :status="statusFilter"
+                        :status-filters="statusFilters" :status="statusFilter" :chart="chart"
                         @view="onView" @update:status="statusFilter = $event"
                         @update:current-page="currentPage = $event"
                         @update:page-size="pageSize = $event" />
@@ -75,11 +75,21 @@ const summary = ref({ totalTrips: 0, shippedLabel: '-', receivedLabel: '-' })
 const units = ref([])
 const saving = ref(false)
 const actionError = ref('')
+const chart = ref(null)
+
+// Grafik tidak mengikuti filter/halaman daftar; gagal muat cukup menyembunyikan grafik.
+async function loadChart() {
+    try {
+        chart.value = await props.controller.fetchChart()
+    } catch {
+        chart.value = null
+    }
+}
 
 const { totalPages, visiblePages } = useServerPagination(totalItems, currentPage, pageSize)
 
 onMounted(async () => {
-    await loadList()
+    await Promise.all([loadList(), loadChart()])
 })
 
 // Only the answer to the latest request is shown, so a slow earlier page
@@ -180,7 +190,7 @@ async function runAction(action, successText) {
     // (for example, someone else has just received the same trip).
     try {
         await loadDetail(tripId)
-        await loadList()
+        await Promise.all([loadList(), loadChart()])
     } catch (err) {
         fetchError.value = err?.message || t('shipping.errors.reload')
     } finally {

@@ -69,6 +69,7 @@
       "loading": "Memuat data pengiriman…", "tripId": "ID Trip", "shippedDate": "Tanggal Kirim", "shipped": "Dikirim",
       "status": "Status", "received": "Diterima", "action": "Aksi", "view": "Lihat", "empty": "Tidak ada data pengiriman ditemukan."
     },
+    "chart": { "title": "Volume dikirim per hari", "subtitle": "{days} hari terakhir · {n} trip", "received": "Sudah diterima", "pending": "Belum diterima", "dayDetail": "{day}: {n} trip, dikirim {shipped}, diterima {received}.", "barAria": "{day}: {n} trip, diterima {received}, belum diterima {pending}", "empty": "Belum ada pengiriman dalam periode ini." },
     "overview": { "totalTrips": "Jumlah Trip", "tripUnit": "Trip", "totalShipped": "Total Dikirim", "totalReceived": "Total Diterima" }
   }
 }

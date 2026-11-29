@@ -3,6 +3,7 @@ import {
   loadPengirimanPenerimaanList,
   loadPengirimanPenerimaanDetail,
   loadUnits,
+  loadShipmentChart,
   receiveTrip,
   cancelReceipt,
   getHarvestTypes,
@@ -21,6 +22,7 @@ export function createPengirimanPenerimaanController() {
     fetchList: (filters = {}) => loadPengirimanPenerimaanList(filters),
     fetchDetail: (tripId) => loadPengirimanPenerimaanDetail(tripId),
     fetchUnits: () => loadUnits(),
+    fetchChart: () => loadShipmentChart(),
     receive: (payload) => receiveTrip(payload),
     cancel: (receiptId, reason) => cancelReceipt(receiptId, reason)
   }

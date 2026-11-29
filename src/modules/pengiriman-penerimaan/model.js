@@ -209,3 +209,49 @@ export async function cancelReceipt(receiptId, reason) {
   })
   return mapReceipt(response.data)
 }
+
+/** Kg setara untuk grafik; satuan selain Kg/Ton tidak dijumlahkan. */
+function toKg(value, unitName) {
+  const q = Number(value)
+  if (!Number.isFinite(q)) return null
+  const u = String(unitName || '').trim().toLowerCase()
+  if (u === 'kg') return q
+  if (u === 'ton') return q * 1000
+  return null
+}
+
+function dayKey(value) {
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/**
+ * Data grafik: volume dikirim per tanggal kirim selama [days] hari terakhir,
+ * dipisah sudah/belum diterima. Membaca 100 trip terbaru (batas server).
+ */
+export async function loadShipmentChart(days = 14) {
+  const response = await signedApiFetch('/trip-receipts?page=1&limit=100', { method: 'GET' })
+  const rows = Array.isArray(response.data) ? response.data : []
+  const today = new Date()
+  const out = []
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i)
+    out.push({ key: dayKey(d), date: d, trips: 0, received: 0, pending: 0, receivedQty: 0 })
+  }
+  const byKey = new Map(out.map((b) => [b.key, b]))
+  for (const row of rows) {
+    const bucket = byKey.get(dayKey(row.shipped_at))
+    if (!bucket) continue
+    const kg = toKg(row.shipped_quantity, row.shipped_unit_name)
+    bucket.trips += 1
+    if (kg === null) continue
+    if (row.receipt) {
+      bucket.received += kg
+      bucket.receivedQty += toKg(row.receipt.quantity, row.receipt.unit_name) ?? 0
+    } else {
+      bucket.pending += kg
+    }
+  }
+  return { days: out, sampled: rows.length }
+}
