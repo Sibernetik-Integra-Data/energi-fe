@@ -120,7 +120,9 @@ const exprEl = ref(null)
 const vars = ref([]); const varsError = ref('')
 const sample = reactive({}); const tryResult = ref(null); const trying = ref(false)
 
-const varsOf = (k) => vars.value.filter((v) => v.kind === k && (k !== 'component' || v.name !== form.code.toLowerCase()))
+const orderOf = (code) => props.rows.find((r) => String(r.tow_id) === String(form.tow_id) && r.code === code)?.sort_order
+const varsOf = (k) => vars.value.filter((v) => v.kind === k && (k !== 'component' ||
+  (v.name !== form.code.toLowerCase() && Number(orderOf(v.name)) < Number(form.sort_order))))
 const volumeVars = computed(() => varsOf('volume'))
 const money = (n) => `Rp${Number(n || 0).toLocaleString(currentIntlLocale(), { maximumFractionDigits: 2 })}`
 

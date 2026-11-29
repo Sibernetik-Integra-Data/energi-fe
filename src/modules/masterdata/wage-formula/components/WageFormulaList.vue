@@ -43,6 +43,7 @@
       <template #cell-total="{ row }">
         <MdBadge :tone="row.include_in_total ? 'success' : 'neutral'">{{ row.include_in_total ? t('wageFormula.inTotal') : t('wageFormula.helper') }}</MdBadge>
       </template>
+      <template #cell-order="{ row }"><span class="md-num">{{ row.sort_order }}</span></template>
       <template #cell-period="{ row }"><span class="md-muted">{{ periodText(row) }}</span></template>
       <template #cell-status="{ row }"><MdBadge :tone="statusTone(row)">{{ t(`wageFormula.status.${statusOf(row)}`) }}</MdBadge></template>
       <template #cell-updated_at="{ row }">

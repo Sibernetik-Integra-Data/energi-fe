@@ -163,7 +163,10 @@ const dayBars = computed(() => {
     out.push({ key: k, label: fmtShort(k), ariaLabel: `${fmtShort(k)}: ${money(items.reduce((s, i) => s + (i.total || 0), 0))}`, segments: segmentsOf(items) })
     d.setDate(d.getDate() + 1)
   }
-  return out.length > 31 ? out.slice(-31) : out
+  const list = out.length > 31 ? out.slice(-31) : out
+  // Label tanggal tiap ~7 batang (plus batang terakhir) agar tidak bertumpuk; aria-label tetap lengkap.
+  const step = list.length > 10 ? Math.ceil(list.length / 7) : 1
+  return list.map((b, i) => ({ ...b, label: i % step === 0 || i === list.length - 1 ? b.label : '' }))
 })
 
 function inputText(it) {
