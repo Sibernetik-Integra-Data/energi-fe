@@ -35,6 +35,8 @@
 .pl-hero__meta span { display: inline-flex; align-items: center; gap: 5px; }
 .pl-hero__acts { margin-top: auto; padding-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
 .pl-hero__side { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; min-width: 0; }
+/* Tanpa kartu "Belum direncanakan": ringkasan 7 hari memakai seluruh lebar. */
+.pl-hero__side--one { grid-template-columns: 1fr; }
 .pl-box { background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--border); border-radius: var(--radius-md, 14px); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .pl-box__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .pl-box__head h2 { margin: 0; font-size: 13px; font-weight: 700; }

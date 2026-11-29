@@ -16,7 +16,7 @@
     </div>
 
     <div v-if="loading" class="pl-hero__side"><div class="pl-sk" style="min-height: 180px" /></div>
-    <div v-else-if="showSide" class="pl-hero__side">
+    <div v-else-if="showSide" class="pl-hero__side" :class="{ 'pl-hero__side--one': !(canWrite && todo.length) }">
       <div class="pl-box" aria-labelledby="pl-week-t">
         <div class="pl-box__head">
           <h2 id="pl-week-t">{{ t('planning.hero.nextDays', { n: WEEK }) }}</h2>
