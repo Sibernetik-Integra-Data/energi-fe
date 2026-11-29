@@ -69,7 +69,15 @@
     "fullfilPayment": "Requirement Payments",
     "wageRule": "Wage Rules",
     "wageFormula": "Wage Formulas",
-    "upah": "Wages"
+    "upah": "Wages",
+    "mdGroup": {
+      "lokasi": "Estate Locations",
+      "pekerjaan": "Work & Status",
+      "tenaga": "Workforce & Transport",
+      "kebutuhan": "Requirements & Units",
+      "upah": "Wages",
+      "lainnya": "Other"
+    }
   },
   "announcement": {
     "region": "Announcements",

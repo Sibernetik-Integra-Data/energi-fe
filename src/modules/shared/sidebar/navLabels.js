@@ -33,11 +33,21 @@ export const NAV_KEY_BY_PATH = {
   '/master-data/wage-rule': 'nav.wageRule'
 }
 
+// Kelompok menu Data Master (tanpa alamat): kunci terjemahan per key.
+export const NAV_KEY_BY_GROUP = {
+  'md-lokasi': 'nav.mdGroup.lokasi',
+  'md-pekerjaan': 'nav.mdGroup.pekerjaan',
+  'md-tenaga': 'nav.mdGroup.tenaga',
+  'md-kebutuhan': 'nav.mdGroup.kebutuhan',
+  'md-upah': 'nav.mdGroup.upah',
+  'md-lainnya': 'nav.mdGroup.lainnya'
+}
+
 /** Label menu untuk bahasa aktif. `t`/`locale` dari useI18n(). */
 export function navLabel(item, t, locale) {
   const label = item?.label || ''
   if (item?.fromCms && label) return label
-  const key = NAV_KEY_BY_PATH[(item?.to || '').replace(/\/+$/, '')]
+  const key = NAV_KEY_BY_PATH[(item?.to || '').replace(/\/+$/, '')] || NAV_KEY_BY_GROUP[item?.key]
   if (key) return t(key)
   void locale
   return label

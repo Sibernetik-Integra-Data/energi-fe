@@ -33,9 +33,15 @@
             </div>
           </div>
 
+          <section v-for="group in masterDataGroups" :key="group.key" class="master-data-group" :aria-labelledby="`md-g-${group.key}`">
+          <h4 :id="`md-g-${group.key}`" class="master-data-group-title">
+            <SidebarEmojiIcon :item="{ key: group.key, icon: 'database' }" :size="20" />
+            {{ t(group.labelKey) }}
+            <span>{{ group.items.length }}</span>
+          </h4>
           <div class="master-data-grid">
             <button
-              v-for="item in masterDataItems"
+              v-for="item in group.items"
               :key="item.to"
               type="button"
               class="master-data-card"
@@ -51,6 +57,7 @@
               <span class="master-data-card-arrow" aria-hidden="true">→</span>
             </button>
           </div>
+          </section>
         </section>
       </main>
     </div>
@@ -68,6 +75,8 @@ import { useAppStore } from '../../stores'
 import { navigation as sharedNavigation } from '../shared/navigation'
 import { useI18n } from 'vue-i18n'
 import { navLabel } from '../shared/sidebar/navLabels'
+import SidebarEmojiIcon from '../shared/sidebar/SidebarEmojiIcon.vue'
+import { flattenMenu, groupMasterDataItems } from '../shared/masterDataGroups'
 
 const { t, locale } = useI18n()
 const labelOf = (item) => navLabel(item, t, locale.value)
@@ -76,10 +85,12 @@ const router = useRouter()
 const appStore = useAppStore()
 const user = computed(() => profileToUser(appStore.profile) || getAuthenticatedUser())
 const navigation = sharedNavigation
+// Halaman Data Master (datar), lalu dikelompokkan menurut fungsi (masterDataGroups.js).
 const masterDataItems = computed(() => {
   const masterData = navigation.find((item) => item.key === 'master-data' || item.to === '/master-data')
-  return Array.isArray(masterData?.children) ? masterData.children.filter((item) => item?.to) : []
+  return flattenMenu(masterData?.children || [])
 })
+const masterDataGroups = computed(() => groupMasterDataItems(masterDataItems.value))
 
 function goTo(path) {
   router.push(path).catch(() => {})
@@ -87,6 +98,16 @@ function goTo(path) {
 </script>
 
 <style scoped>
+.master-data-group { margin-top: 1.25rem; }
+.master-data-group-title {
+  display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem;
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+}
+.master-data-group-title span:last-child {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0; padding: 0.1rem 0.5rem; border-radius: 999px;
+  background: var(--surface-muted); color: var(--text-soft);
+}
+
 .master-data-page {
   background: transparent;
 }

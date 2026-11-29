@@ -77,7 +77,42 @@
           <!-- Sub-items -->
           <div v-if="isExpanded(item) && !isCollapsed"
             class="mb-1 ml-9.5 mt-0.5 flex flex-col border-l border-black/8 pl-2">
-            <button v-for="child in item.children" :key="getItemKey(child)" type="button" :class="[
+            <template v-for="child in item.children" :key="getItemKey(child)">
+            <!-- Sub-kelompok (tingkat ketiga), mis. kelompok Data Master -->
+            <template v-if="hasChildren(child)">
+              <button type="button" :class="[
+                'sidebar-item-button sidebar-subgroup',
+                'group relative flex w-full appearance-none items-center gap-2 border-0 bg-transparent text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-(--brand) min-h-8.5 rounded-lg px-3 py-1 cursor-pointer',
+                isItemActive(child) ? 'text-(--text)' : 'text-(--text-muted) hover:bg-black/4 hover:text-(--text)',
+              ]" :aria-expanded="isExpanded(child)"
+                :aria-label="isExpanded(child) ? t('sidebar.closeGroup', { label: labelOf(child) }) : t('sidebar.openGroup', { label: labelOf(child) })"
+                @click="toggleGroup(child)">
+                <span class="sidebar-icon grid h-6 w-6 shrink-0 place-items-center text-current">
+                  <SidebarEmojiIcon :item="child" :size="18" :active="isItemActive(child)" :just-on="false" />
+                </span>
+                <span class="flex-1 truncate text-[13.5px] font-semibold leading-snug tracking-[-0.01em]">{{ labelOf(child) }}</span>
+                <span class="text-[11px] font-semibold text-(--text-soft)">{{ child.children.length }}</span>
+                <span :class="['inline-grid h-4 w-4 place-items-center transition-transform duration-150', isExpanded(child) ? 'rotate-180' : 'rotate-0']">
+                  <BaseIcon name="chevron-down" :size="12" />
+                </span>
+              </button>
+              <div v-if="isExpanded(child)" class="mb-1 ml-5 flex flex-col border-l border-black/8 pl-2">
+                <button v-for="leaf in child.children" :key="getItemKey(leaf)" type="button" :class="[
+                  'sidebar-item-button',
+                  'group relative flex w-full appearance-none items-center gap-2 border-0 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-(--brand) min-h-8 rounded-lg px-2.5 py-1 cursor-pointer',
+                  isChildActive(leaf)
+                    ? 'bg-(--brand-soft) text-(--brand)'
+                    : 'bg-transparent text-(--text-muted) hover:bg-black/4 hover:text-(--text)',
+                  isChildActive(leaf) ? 'is-active' : '',
+                ]" @click="onNavigate(leaf)">
+                  <span v-if="leaf.icon || emojiForItem(leaf)" class="sidebar-icon grid h-5 w-5 shrink-0 place-items-center text-current">
+                    <SidebarEmojiIcon :item="leaf" :size="16" :active="isChildActive(leaf)" :just-on="isJustSelected(leaf)" />
+                  </span>
+                  <span :class="['truncate text-[13.5px] font-medium leading-snug tracking-[-0.01em]', isChildActive(leaf) ? 'text-(--brand)' : 'text-current']">{{ labelOf(leaf) }}</span>
+                </button>
+              </div>
+            </template>
+            <button v-else type="button" :class="[
               'sidebar-item-button',
               'group relative flex w-full appearance-none items-center gap-2 border-0 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-(--brand) min-h-8.5 rounded-lg px-3 py-1 cursor-pointer',
               isChildActive(child)
@@ -92,6 +127,7 @@
                 :class="['truncate text-[14px] font-medium leading-snug tracking-[-0.01em]', isChildActive(child) ? 'text-(--brand)' : 'text-current']">{{
                 labelOf(child) }}</span>
             </button>
+            </template>
           </div>
         </template>
 
@@ -197,17 +233,7 @@ function navigationSignature(items = []) {
       iconUrl: item?.iconUrl ?? "",
       defaultExpanded: Boolean(item?.defaultExpanded),
       badge: item?.badge ?? "",
-      children: Array.isArray(item?.children)
-        ? item.children.map((child) => ({
-            key: child?.key ?? "",
-            label: child?.label ?? "",
-            to: child?.to ?? "",
-            order: child?.order ?? 0,
-            icon: child?.icon ?? "",
-            iconUrl: child?.iconUrl ?? "",
-            badge: child?.badge ?? "",
-          }))
-        : [],
+      children: Array.isArray(item?.children) ? JSON.parse(navigationSignature(item.children)) : [],
     })),
   );
 }
@@ -312,6 +338,7 @@ function pathMatches(base, p) {
 }
 
 function isChildActive(child) {
+  if (hasChildren(child)) return child.children.some(isChildActive);
   return Boolean(child?.to) && pathMatches(child.to, route.path);
 }
 
@@ -406,8 +433,8 @@ watch(
     const nextExpanded = new Set(expandedGroups.value);
     const nextCollapsed = new Set(userCollapsedGroups.value);
 
-    resolvedItems.value.forEach((item) => {
-      if (!hasChildren(item)) return;
+    const groups = (items) => items.flatMap((i) => (hasChildren(i) ? [i, ...groups(i.children)] : []));
+    groups(resolvedItems.value).forEach((item) => {
 
       const key = getItemKey(item);
       const active = isItemActive(item);

@@ -69,7 +69,15 @@
     "fullfilPayment": "Pembayaran Kebutuhan",
     "wageRule": "Aturan Upah",
     "wageFormula": "Rumus Upah",
-    "upah": "Upah"
+    "upah": "Upah",
+    "mdGroup": {
+      "lokasi": "Lokasi Kebun",
+      "pekerjaan": "Pekerjaan & Status",
+      "tenaga": "Tenaga Kerja & Transportasi",
+      "kebutuhan": "Kebutuhan & Satuan",
+      "upah": "Upah",
+      "lainnya": "Lainnya"
+    }
   },
   "announcement": {
     "region": "Pengumuman",
