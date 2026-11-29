@@ -11,16 +11,7 @@
                 :on-logout="logoutFromKeycloak" />
 
             <main class="flex-1 min-w-0 p-6 max-[920px]:p-4.5 overflow-y-auto flex flex-col gap-5">
-                <!-- Page intro -->
-                <section v-if="!selectedPlan"
-                    class="flex flex-col justify-start gap-1 max-[920px]:items-start shrink-0">
-                    <div>
-                        <h1 class="m-0 text-[clamp(24px,2.5vw,36px)] font-semibold leading-tight tracking-[-0.04em]">
-                            {{ intro.title }}
-                        </h1>
-                        <p class="max-w-130 m-0 mt-1 text-(--text-muted) text-sm leading-relaxed">{{ intro.description }}</p>
-                    </div>
-                </section>
+                <WorkInsights v-if="!selectedPlan" group="pembersihan" :title="intro.title" :description="intro.description" :can-plan="canPlan" />
 
                 <!-- Error banner -->
                 <div
@@ -65,6 +56,7 @@ import { useI18n } from "vue-i18n";
 import BaseHeader from "../shared/header";
 import BaseSidebar from "../shared/sidebar";
 import PembersihanList from "./components/PembersihanList.vue";
+import WorkInsights from "../shared/insights/WorkInsights.vue";
 import PembersihanDetail from "./components/PembersihanDetail.vue";
 import { logoutFromKeycloak, profileToUser, getAuthenticatedUser } from "../../auth/keycloak";
 import { useAppStore } from "../../stores";

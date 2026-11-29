@@ -1,0 +1,27 @@
+{
+  "insights": {
+    "eyebrow": "Kebun · Ringkasan",
+    "loadFailed": "Ringkasan dan grafik belum bisa dimuat. Daftar di bawah tetap bisa dipakai.",
+    "clickHint": "Klik batang untuk melihat rinciannya.",
+    "task": { "approved": "Disetujui", "waiting": "Menunggu verifikasi", "open": "Belum dilaporkan", "count": "{approved} disetujui, {waiting} menunggu verifikasi, {open} belum dilaporkan" },
+    "view": { "planned": "Direncanakan", "in_progress": "Berjalan", "late": "Terlambat", "done": "Selesai" },
+    "work": {
+      "active": "Rencana aktif", "lateSub": "{n} terlambat", "noLate": "Tidak ada yang terlambat",
+      "unplanned": "Belum direncanakan", "unplannedSub": "Rincian sensus tanpa rencana", "openPlanning": "Buka Perencanaan",
+      "waiting": "Menunggu verifikasi", "waitingSub": "Laporan pekerja untuk Mandor",
+      "approved": "Tugas disetujui", "workersSub": "{n} tugas pada rencana aktif",
+      "dailyTitle": "Tugas pekerja per hari", "dailySub": "{n} hari terakhir",
+      "progressTitle": "Progres rencana aktif", "progressSub": "{n} rencana, yang paling dekat selesai di kiri", "noActive": "Belum ada rencana aktif",
+      "noTasksDay": "{day}: tidak ada tugas pekerja.", "noTasks": "belum ada tugas pekerja", "until": "s.d. {date}"
+    },
+    "sensus": {
+      "total": "Jumlah sensus", "recentSub": "{n} dalam 30 hari terakhir",
+      "details": "Rincian sensus", "detailsSub": "Satu aktivitas pada beberapa petak",
+      "planned": "Sudah direncanakan", "plannedSub": "{n}% dari semua rincian",
+      "unplanned": "Belum direncanakan",
+      "dailyTitle": "Rincian sensus per hari", "groupTitle": "Rincian per kelompok pekerjaan", "groupSub": "Semua sensus",
+      "legendPlanned": "Sudah direncanakan", "legendUnplanned": "Belum direncanakan",
+      "count": "{n} rincian ({planned} direncanakan, {unplanned} belum)", "noneDay": "{day}: tidak ada sensus.", "otherGroup": "Lainnya"
+    }
+  }
+}

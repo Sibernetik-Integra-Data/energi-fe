@@ -9,8 +9,9 @@
         :user="user"
         :on-logout="logoutFromKeycloak"
       />
-      <main class="flex-1 min-w-0 p-6 max-[920px]:p-4.5 overflow-y-auto">
-        <SensusList :rows="rows" :title="list.title" :subtitle="list.subtitle" :loading="loading" :error="fetchError" />
+      <main class="flex-1 min-w-0 p-6 max-[920px]:p-4.5 overflow-y-auto flex flex-col gap-5">
+        <SensusInsights :title="list.title" :description="list.subtitle" />
+        <SensusList :rows="rows" :loading="loading" :error="fetchError" />
       </main>
     </div>
   </div>
@@ -21,6 +22,7 @@ import { ref, computed, onMounted } from 'vue'
 import BaseHeader from '../shared/header'
 import BaseSidebar from '../shared/sidebar'
 import SensusList from './components/SensusList.vue'
+import SensusInsights from '../shared/insights/SensusInsights.vue'
 import { logoutFromKeycloak, profileToUser, getAuthenticatedUser } from '../../auth/keycloak'
 import { useAppStore } from '../../stores'
 import { useI18n } from 'vue-i18n'

@@ -1,0 +1,21 @@
+/* Kepala halaman + KPI + grafik untuk Sensus dan modul pekerjaan. */
+.ins { display: flex; flex-direction: column; gap: 16px; }
+.ins-hero {
+  position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+  padding: 20px 22px 18px; border-radius: 16px; border: 1px solid var(--border);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--ins-accent, var(--brand)) 22%, var(--surface)) 0%, var(--surface) 62%);
+  overflow: hidden;
+}
+.ins-hero::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--ins-accent, var(--brand));
+}
+.ins-hero h1 { margin: 2px 0 4px; font-size: clamp(24px, 2.5vw, 34px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.ins-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ins-accent, var(--brand)); }
+.ins-muted { margin: 0; max-width: 620px; font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+.ins-today { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.ins-note { padding: 10px 14px; border-radius: 10px; font-size: 13px; color: var(--text-muted); border: 1px dashed var(--border); }
+.ins-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ins-charts > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ins-detail { margin: 0 4px; font-size: 13px; color: var(--text-muted); min-height: 18px; }
+@media (max-width: 1100px) { .ins-charts { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .ins-hero { flex-direction: column; align-items: flex-start; } }
