@@ -24,7 +24,10 @@
       "clickLatePlans": "Click to see the plan list",
       "noComparison": "No comparison",
       "up": "up ",
-      "down": "down "
+      "down": "down ",
+      "workResult": "Work results {n} days",
+      "noWorkResult": "No approved reports yet",
+      "approvedReports": "{n} approved reports"
     },
     "sensus": {
       "title": "Daily census by group",
@@ -46,7 +49,9 @@
       "emptyFiltered": "No follow-up items for this filter.",
       "planLate": "Plan {job} in {block} is {days} days late (due {due}).",
       "sensusWaiting": "Census {code} ({block}) awaiting verification for {wait}.",
-      "weighDiff": "Weighing difference {pct}% on shipment {date} (shipped {shipped} {unit}, received {received} {unit})."
+      "weighDiff": "Weighing difference {pct}% on shipment {date} (shipped {shipped} {unit}, received {received} {unit}).",
+      "reportOverdue": "{job} report by {worker} ({date}) not sent, {days} days past the deadline.",
+      "reportWaiting": "{job} report by {worker} awaiting verification {wait}."
     },
     "level": {
       "kritis": "Critical",
@@ -59,7 +64,9 @@
     "kind": {
       "telat": "Late plans",
       "tunggu": "Waiting > 24 hours",
-      "timbang": "Weighing difference"
+      "timbang": "Weighing difference",
+      "lapor": "Report not sent",
+      "verif": "Report awaiting verification"
     },
     "ship": {
       "title": "Shipments, 7 days",
@@ -85,9 +92,13 @@
       "count": "{n} waiting",
       "waiting": "waiting {wait}",
       "check": "Review census {code}",
-      "empty": "No census awaiting verification.",
-      "emptyGroup": "No census awaiting verification for this group.",
-      "seeAll": "See all in Census"
+      "empty": "No work reports or censuses awaiting verification.",
+      "emptyGroup": "No work reports or censuses awaiting verification for this group.",
+      "seeAll": "See all in Census",
+      "kindReport": "Work report",
+      "kindSensus": "Census",
+      "checkReport": "Open {job} report by {worker}",
+      "reportNote": "{n} work reports are verified by the foreman in the mobile app."
     },
     "plan": {
       "title": "Active work plans",
@@ -106,24 +117,31 @@
         "block": "Block",
         "start": "Start",
         "end": "End",
-        "status": "Status"
+        "status": "Status",
+        "progress": "Progress"
       },
       "status": {
         "planned": "Planned",
         "in_progress": "In progress",
         "done": "Done",
         "cancelled": "Cancelled"
-      }
+      },
+      "progress": "{a}/{n} approved",
+      "progressWaiting": "{r} waiting",
+      "progressTitle": "{a} of {n} assignments approved, {r} awaiting verification",
+      "noAssignment": "No assignments yet"
     },
     "error": {
       "sensus": "Failed to load census data.",
       "plans": "Failed to load work plan data.",
-      "ships": "Failed to load shipment data."
+      "ships": "Failed to load shipment data.",
+      "reports": "Failed to load work reports."
     },
     "source": {
       "sensus": "census",
       "plans": "work plans",
-      "ships": "shipments"
+      "ships": "shipments",
+      "reports": "work reports"
     },
     "wait": {
       "lessThanHour": "less than 1 hour",

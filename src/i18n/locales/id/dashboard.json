@@ -24,7 +24,10 @@
       "clickLatePlans": "Klik untuk lihat daftar rencana",
       "noComparison": "Tidak ada pembanding",
       "up": "naik ",
-      "down": "turun "
+      "down": "turun ",
+      "workResult": "Hasil kerja {n} hari",
+      "noWorkResult": "Belum ada laporan disetujui",
+      "approvedReports": "{n} laporan disetujui"
     },
     "sensus": {
       "title": "Sensus harian per kelompok",
@@ -46,7 +49,9 @@
       "emptyFiltered": "Tidak ada butir tindak lanjut untuk saringan ini.",
       "planLate": "Rencana {job} di {block} terlambat {days} hari (tenggat {due}).",
       "sensusWaiting": "Sensus {code} ({block}) menunggu verifikasi {wait}.",
-      "weighDiff": "Selisih timbang {pct}% pada pengiriman {date} (kirim {shipped} {unit}, terima {received} {unit})."
+      "weighDiff": "Selisih timbang {pct}% pada pengiriman {date} (kirim {shipped} {unit}, terima {received} {unit}).",
+      "reportOverdue": "Laporan {job} oleh {worker} ({date}) belum dikirim, lewat batas {days} hari.",
+      "reportWaiting": "Laporan {job} oleh {worker} menunggu verifikasi {wait}."
     },
     "level": {
       "kritis": "Kritis",
@@ -59,7 +64,9 @@
     "kind": {
       "telat": "Rencana terlambat",
       "tunggu": "Menunggu > 24 jam",
-      "timbang": "Selisih timbang"
+      "timbang": "Selisih timbang",
+      "lapor": "Laporan belum dikirim",
+      "verif": "Laporan menunggu verifikasi"
     },
     "ship": {
       "title": "Pengiriman 7 hari",
@@ -85,9 +92,13 @@
       "count": "{n} menunggu",
       "waiting": "menunggu {wait}",
       "check": "Periksa sensus {code}",
-      "empty": "Tidak ada sensus yang menunggu verifikasi.",
-      "emptyGroup": "Tidak ada sensus yang menunggu verifikasi untuk kelompok ini.",
-      "seeAll": "Lihat semua di Sensus"
+      "empty": "Tidak ada laporan kerja atau sensus yang menunggu verifikasi.",
+      "emptyGroup": "Tidak ada laporan kerja atau sensus yang menunggu verifikasi untuk kelompok ini.",
+      "seeAll": "Lihat semua di Sensus",
+      "kindReport": "Laporan kerja",
+      "kindSensus": "Sensus",
+      "checkReport": "Buka laporan {job} oleh {worker}",
+      "reportNote": "{n} laporan kerja diverifikasi Mandor di aplikasi mobile."
     },
     "plan": {
       "title": "Rencana kerja aktif",
@@ -106,24 +117,31 @@
         "block": "Blok",
         "start": "Mulai",
         "end": "Selesai",
-        "status": "Status"
+        "status": "Status",
+        "progress": "Progres"
       },
       "status": {
         "planned": "Direncanakan",
         "in_progress": "Berjalan",
         "done": "Selesai",
         "cancelled": "Dibatalkan"
-      }
+      },
+      "progress": "{a}/{n} disetujui",
+      "progressWaiting": "{r} menunggu",
+      "progressTitle": "{a} dari {n} penugasan disetujui, {r} menunggu verifikasi",
+      "noAssignment": "Belum ada penugasan"
     },
     "error": {
       "sensus": "Data sensus gagal dimuat.",
       "plans": "Data rencana kerja gagal dimuat.",
-      "ships": "Data pengiriman gagal dimuat."
+      "ships": "Data pengiriman gagal dimuat.",
+      "reports": "Gagal memuat laporan hasil kerja."
     },
     "source": {
       "sensus": "sensus",
       "plans": "rencana kerja",
-      "ships": "pengiriman"
+      "ships": "pengiriman",
+      "reports": "laporan hasil kerja"
     },
     "wait": {
       "lessThanHour": "kurang dari 1 jam",

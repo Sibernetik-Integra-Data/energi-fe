@@ -9,6 +9,7 @@ export function createDashboardController() {
     getIntro: () => model.getIntro(),
     loadSensus: () => model.loadSensus(),
     loadPlannings: () => model.loadPlannings(),
-    loadShipments: () => model.loadShipments()
+    loadShipments: () => model.loadShipments(),
+    loadReports: () => model.loadReports()
   }
 }

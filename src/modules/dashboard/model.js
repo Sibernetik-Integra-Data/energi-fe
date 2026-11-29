@@ -7,7 +7,7 @@ import i18n from '../../i18n'
 const t = (...args) => i18n.global.t(...args)
 
 // Dasbor "Ruang kendali" (prototipe p08). Semua angka berasal dari API:
-// /sensus, /planning dan /trip-receipts. Tidak ada data contoh di sini.
+// /sensus, /planning, /labor (laporan hasil kerja) dan /trip-receipts. Tidak ada data contoh di sini.
 
 function cloneNavigation(items) {
   return items.map((item) => ({
@@ -146,6 +146,20 @@ export const PLAN_STATUS = {
   get cancelled() { return t('dashboard.plan.status.cancelled') }
 }
 
+// Status penugasan labor_plan.is_accept (master type_of_accept).
+export const TASK = Object.freeze({ NEW: 0, ACCEPTED: 1, REJECTED: 2, DONE: 3, CANCELLED: 4, APPROVED: 5 })
+
+/** Progres penugasan satu rencana: disetujui / dihitung (tanpa Ditolak dan Dibatalkan). */
+export function laborProgress(labors) {
+  const list = (Array.isArray(labors) ? labors : []).map((l) => Number(l?.is_accept))
+  const counted = list.filter((s) => s !== TASK.REJECTED && s !== TASK.CANCELLED)
+  return {
+    total: counted.length,
+    approved: counted.filter((s) => s === TASK.APPROVED).length,
+    reported: counted.filter((s) => s === TASK.DONE).length
+  }
+}
+
 function mapPlanning(p, todayKey) {
   const tow = p.sensus_detail?.type_of_work || p.type_of_work || null
   const status = String(p.status || '').toLowerCase()
@@ -167,7 +181,8 @@ function mapPlanning(p, todayKey) {
     actualEnd,
     status,
     closed,
-    lateDays
+    lateDays,
+    progress: laborProgress(p.labors)
   }
 }
 
@@ -183,6 +198,57 @@ async function loadPlanningList() {
   }
   const todayKey = dateKey(new Date())
   return rows.map((p) => mapPlanning(p, todayKey))
+}
+
+// ── Laporan hasil kerja (labor_plan) ───────────────────────────────────────
+
+/** Isian hasil kerja Pekerja dari Pemetaan Kebutuhan (access=pekerja, tampil) beserta volumenya. */
+function workItems(planning) {
+  const maps = planning?.sensus_detail?.type_of_work?.fullfil_mappings
+  return (Array.isArray(maps) ? maps : [])
+    .filter((m) => String(m?.access || '').trim().toLowerCase() === 'pekerja' && String(m?.is_view ?? 1) !== '0')
+    .map((m) => ({
+      key: String(m.id),
+      name: String(m.type_of_need?.name || m.name || m.notes || '').trim() || `#${m.id}`,
+      unit: String(m.type_of_need?.unit_name || '').trim(),
+      volume: Number(m.volume) || 0
+    }))
+}
+
+function mapReport(row) {
+  const planning = row.planning || {}
+  const tow = planning.sensus_detail?.type_of_work || null
+  return {
+    id: row.id,
+    planId: row.plan_id,
+    status: Number(row.is_accept),
+    date: toDateKey(row.point_date),
+    worker: [row.first_name, row.last_name].map((s) => String(s || '').trim()).filter(Boolean).join(' ') || row.email || '',
+    group: groupKeyOf(tow),
+    job: tow?.name || '-',
+    block: blockLabel(blockNames(planning.sensus_detail?.blocks)),
+    reportedAt: row.reported_at || null,
+    reviewedAt: row.reviewed_at || null,
+    items: workItems(planning)
+  }
+}
+
+/**
+ * Penugasan yang relevan untuk dasbor: Diterima (belum lapor), Selesai (menunggu
+ * verifikasi) dan Disetujui (hasil kerja). Butuh peran yang boleh melihat semua tugas.
+ */
+async function loadReportList() {
+  const rows = []
+  for (const status of [TASK.ACCEPTED, TASK.DONE, TASK.APPROVED]) {
+    for (let page = 1; page <= 10; page += 1) {
+      const resp = await signedApiFetch(`/labor?is_accept=${status}&page=${page}&limit=200`, { method: 'GET' })
+      const data = Array.isArray(resp?.data) ? resp.data : []
+      rows.push(...data)
+      const total = Number(resp?.meta?.total)
+      if (data.length < 200 || (Number.isFinite(total) && page * 200 >= total)) break
+    }
+  }
+  return rows.map(mapReport)
 }
 
 // ── Pengiriman dan penerimaan ──────────────────────────────────────────────
@@ -244,6 +310,7 @@ export function createDashboardModel() {
     },
     loadSensus: loadSensusList,
     loadPlannings: loadPlanningList,
-    loadShipments: loadShipmentList
+    loadShipments: loadShipmentList,
+    loadReports: loadReportList
   }
 }

@@ -73,6 +73,22 @@
             </span>
           </div>
 
+          <!-- Hasil kerja yang sudah disetujui Mandor dalam periode (laporan Pekerja). -->
+          <div class="kc">
+            <span class="kc__label">{{ t('dashboard.kpi.workResult', { n: periodDays }) }}</span>
+            <template v-if="reports.loading"><span class="sk sk--line"></span></template>
+            <span v-else-if="reports.error" class="kc__err">{{ t('dashboard.kpi.failed') }}</span>
+            <template v-else-if="!workCur.items.length">
+              <span class="kc__value">-</span>
+              <span class="kc__sub">{{ t('dashboard.kpi.noWorkResult') }}</span>
+            </template>
+            <template v-else>
+              <span class="kc__value">{{ formatNumber(workCur.items[0].total) }}<small>{{ workCur.items[0].unit || workCur.items[0].name }}</small></span>
+              <KpiDelta :value="workDelta" />
+              <span class="kc__sub">{{ workSub }}</span>
+            </template>
+          </div>
+
           <button type="button" class="kc" :aria-pressed="feedKind === 'telat'" @click="toggleKind('telat')">
             <span class="kc__label">{{ t('dashboard.kpi.latePlans') }}</span>
             <template v-if="plans.loading"><span class="sk sk--line"></span></template>
@@ -162,25 +178,29 @@
 
           <!-- Menunggu verifikasi -->
           <section v-if="showPending" class="p s4" aria-labelledby="h-pending">
-            <h2 id="h-pending">{{ pendingTitle }} <span>{{ sensus.loading ? '…' : t('dashboard.pending.count', { n: pendingFiltered.length }) }}</span></h2>
-            <div v-if="sensus.loading" class="sk sk--block" aria-busy="true"></div>
-            <PanelError v-else-if="sensus.error" :text="t(sensus.error)" @retry="loadSensus" />
+            <h2 id="h-pending">{{ pendingTitle }} <span>{{ pendingLoading ? '…' : t('dashboard.pending.count', { n: pendingFiltered.length }) }}</span></h2>
+            <div v-if="pendingLoading" class="sk sk--block" aria-busy="true"></div>
+            <PanelError v-else-if="sensus.error && reports.error" :text="t(sensus.error)" @retry="loadAll" />
             <template v-else>
               <p v-if="pendingSubtitle" class="find">{{ pendingSubtitle }}</p>
+              <p v-if="sensus.error || reports.error" class="state state--err" role="alert">
+                <DashIcon name="alert" :size="14" /> {{ t('dashboard.feed.partialError', { sources: [sensus.error && t('dashboard.source.sensus'), reports.error && t('dashboard.source.reports')].filter(Boolean).join(', ') }) }}
+              </p>
               <ul v-if="pendingShown.length" class="pending">
-                <li v-for="row in pendingShown" :key="row.code">
+                <li v-for="row in pendingShown" :key="row.key || row.code">
                   <div class="pending__main">
-                    <strong>{{ row.code }}</strong>
+                    <span class="pending__head"><span class="tg" :class="row.kind === 'report' ? 'tg--info' : 'tg--netral'">{{ row.kind === 'report' ? t('dashboard.pending.kindReport') : t('dashboard.pending.kindSensus') }}</span><strong>{{ row.code }}</strong></span>
                     <span class="pending__meta">{{ row.worker || '…' }} · {{ row.block }} · {{ t('dashboard.pending.waiting', { wait: waitLabel(hoursSince(row.createdAt)) || formatDay(row.sensusDate, true) }) }}</span>
                     <span v-if="row.jobTypes.length" class="pending__jobs">{{ row.jobTypes.join(', ') }}</span>
                   </div>
-                  <RouterLink v-if="row.id != null" :to="`/sensus/${row.id}`" class="dash__btn dash__btn--icon"
-                    :aria-label="t('dashboard.pending.check', { code: row.code })" :title="t('dashboard.pending.check', { code: row.code })">
+                  <RouterLink v-if="row.kind === 'report' ? row.to : row.id != null" :to="row.kind === 'report' ? row.to : `/sensus/${row.id}`" class="dash__btn dash__btn--icon"
+                    :aria-label="checkLabel(row)" :title="checkLabel(row)">
                     <DashIcon name="arrowRight" :size="14" />
                   </RouterLink>
                 </li>
               </ul>
               <p v-else class="state">{{ selectedGroup ? t('dashboard.pending.emptyGroup') : t('dashboard.pending.empty') }}</p>
+              <p v-if="pendingReportCount" class="pending__note">{{ t('dashboard.pending.reportNote', { n: pendingReportCount }) }}</p>
               <RouterLink v-if="pendingFiltered.length > pendingShown.length" to="/sensus" class="pending__more">
                 {{ t('dashboard.pending.seeAll') }} <DashIcon name="arrowRight" :size="12" />
               </RouterLink>
@@ -220,11 +240,20 @@
                       <td>{{ formatDay(p.actualStart || p.start, true) }}</td>
                       <td>{{ formatDay(p.end, true) }}</td>
                       <td>
+                        <span v-if="p.progress.total" class="prog" :title="progressTitle(p)">
+                          <span class="prog__bar" role="img" :aria-label="progressTitle(p)">
+                            <span class="prog__ok" :style="{ width: pct(p.progress.approved, p.progress.total) }"></span><span class="prog__wait" :style="{ width: pct(p.progress.reported, p.progress.total) }"></span>
+                          </span>
+                          <span class="prog__txt">{{ t('dashboard.plan.progress', { a: p.progress.approved, n: p.progress.total }) }}<template v-if="p.progress.reported"> · {{ t('dashboard.plan.progressWaiting', { r: p.progress.reported }) }}</template></span>
+                        </span>
+                        <span v-else class="prog__none">{{ t('dashboard.plan.noAssignment') }}</span>
+                      </td>
+                      <td>
                         <span class="tg" :class="`tg--${planChip(p).tone}`"><DashIcon :name="planChip(p).icon" :size="11" /> {{ planChip(p).label }}</span>
                       </td>
                     </tr>
                     <tr v-if="!planRows.length">
-                      <td colspan="6" class="state">{{ activePlans.length ? t('dashboard.plan.emptyFiltered') : t('dashboard.plan.empty') }}</td>
+                      <td colspan="7" class="state">{{ activePlans.length ? t('dashboard.plan.emptyFiltered') : t('dashboard.plan.empty') }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -251,7 +280,7 @@ import { useDashboardSettings } from './dashboardSettings'
 import { GROUPS, PLAN_STATUS, SHIPMENT_WINDOW_DAYS, pendingSensus, withWorkerNames } from './model'
 import {
   LEVELS, SELISIH_LIMIT, buildFeed, formatDay, formatNumber, hoursSince, percentChange,
-  periodRange, primaryUnit, sensusDaily, shipmentDaily, shipmentSummary, waitLabel
+  pendingReports, periodRange, primaryUnit, sensusDaily, shipmentDaily, shipmentSummary, waitLabel, workResults
 } from './dashboardData'
 
 const props = defineProps({
@@ -261,7 +290,7 @@ const props = defineProps({
 const { t, locale } = useI18n()
 
 const PERIODS = [7, 14, 28]
-const PLAN_COLUMNS = [{ key: 'group' }, { key: 'job' }, { key: 'block' }, { key: 'start' }, { key: 'end' }, { key: 'status' }]
+const PLAN_COLUMNS = [{ key: 'group' }, { key: 'job' }, { key: 'block' }, { key: 'start' }, { key: 'end' }, { key: 'progress' }, { key: 'status' }]
 const GROUP_COLOR = { pembersihan: 'var(--dash-c-pembersihan)', pemupukan: 'var(--dash-c-pemupukan)', panen: 'var(--dash-c-panen)' }
 
 
@@ -316,6 +345,7 @@ const user = computed(() => profileToUser(appStore.profile) || getAuthenticatedU
 const sensus = ref({ loading: true, error: '', list: [] })
 const plans = ref({ loading: true, error: '', list: [] })
 const ships = ref({ loading: true, error: '', list: [] })
+const reports = ref({ loading: true, error: '', list: [] })
 const pendingNamed = ref([])
 const lastUpdated = ref(null)
 const now = ref(new Date())
@@ -351,14 +381,24 @@ async function loadShips() {
   }
 }
 
+async function loadReports() {
+  reports.value = { ...reports.value, loading: true, error: '' }
+  try {
+    reports.value = { loading: false, error: '', list: await props.controller.loadReports() }
+  } catch (error) {
+    console.error('[Dashboard] Gagal memuat laporan hasil kerja:', error)
+    reports.value = { loading: false, error: 'dashboard.error.reports', list: [] }
+  }
+}
+
 async function loadAll() {
   now.value = new Date()
-  await Promise.allSettled([loadSensus(), loadPlans(), loadShips()])
+  await Promise.allSettled([loadSensus(), loadPlans(), loadShips(), loadReports()])
   now.value = new Date()
   lastUpdated.value = now.value
 }
 
-const anyLoading = computed(() => sensus.value.loading || plans.value.loading || ships.value.loading)
+const anyLoading = computed(() => sensus.value.loading || plans.value.loading || ships.value.loading || reports.value.loading)
 const lastUpdatedLabel = computed(() => {
   const d = lastUpdated.value
   if (!d) return ''
@@ -407,7 +447,14 @@ const sensusFinding = computed(() => {
   return t('dashboard.sensus.findTop', { group: top.label, n: formatNumber(top.total), days }, top.total)
 })
 
-const pendingAll = computed(() => pendingSensus(sensus.value.list))
+// Laporan hasil kerja Pekerja lebih dulu, lalu sensus (keduanya menunggu pemeriksaan).
+const pendingReportRows = computed(() => pendingReports(reports.value.list))
+const pendingAll = computed(() => [...pendingReportRows.value, ...pendingSensus(sensus.value.list)])
+const pendingLoading = computed(() => sensus.value.loading || reports.value.loading)
+const pendingReportCount = computed(() => pendingReportRows.value.filter((r) => !selectedGroup.value || r.groups.includes(selectedGroup.value)).length)
+const checkLabel = (row) => row.kind === 'report'
+  ? t('dashboard.pending.checkReport', { job: row.code, worker: row.worker })
+  : t('dashboard.pending.check', { code: row.code })
 const pendingFiltered = computed(() => pendingAll.value.filter((r) => !selectedGroup.value || r.groups.includes(selectedGroup.value)))
 const pendingShown = computed(() => {
   const named = new Map(pendingNamed.value.map((r) => [r.code, r.worker]))
@@ -445,12 +492,16 @@ const planRows = computed(() => {
     if (key === 'group') return groupLabel(p.group) || p.groupLabel
     if (key === 'status') return p.lateDays ? `0-${String(9999 - p.lateDays).padStart(4, '0')}` : `1-${p.status}`
     if (key === 'start') return p.actualStart || p.start || ''
+    if (key === 'progress') return p.progress.total ? String(Math.round((p.progress.approved / p.progress.total) * 1000)).padStart(4, '0') : ''
     return p[key] || ''
   }
   return activePlans.value
     .filter((p) => (!selectedGroup.value || p.group === selectedGroup.value) && (feedKind.value !== 'telat' || p.lateDays > 0))
     .sort((a, b) => String(value(a)).localeCompare(String(value(b)), 'id') * sortDir.value)
 })
+
+const pct = (a, n) => `${n ? (a / n) * 100 : 0}%`
+const progressTitle = (p) => t('dashboard.plan.progressTitle', { a: p.progress.approved, r: p.progress.reported, n: p.progress.total })
 
 const planFinding = computed(() => {
   if (!activePlans.value.length) return t('dashboard.plan.findNone')
@@ -481,6 +532,22 @@ const groupKpi = computed(() => {
     return [g.key, { cur, prev, delta: percentChange(cur, prev) }]
   }))
 })
+// Hasil kerja disetujui: periode ini vs sebelumnya, untuk isian terbesar (dibandingkan per nama + satuan).
+const workCur = computed(() => workResults(reports.value.list, range.value.from, range.value.to, selectedGroup.value))
+const workPrev = computed(() => workResults(reports.value.list, range.value.prevFrom, range.value.prevTo, selectedGroup.value))
+const workDelta = computed(() => {
+  const top = workCur.value.items[0]
+  if (!top) return null
+  const prev = workPrev.value.items.find((i) => i.name === top.name && i.unit === top.unit)
+  return percentChange(top.total, prev?.total || 0)
+})
+const workSub = computed(() => {
+  void locale.value
+  const top = workCur.value.items[0]
+  if (!top) return ''
+  const rest = workCur.value.items.slice(1, 3).map((i) => `${formatNumber(i.total)} ${i.unit || i.name}`)
+  return [top.unit ? top.name : '', ...rest, t('dashboard.kpi.approvedReports', { n: workCur.value.reports })].filter(Boolean).join(' · ')
+})
 const prevLabel = computed(() => locale.value && `${formatDay(range.value.prevFrom)}–${formatDay(range.value.prevTo)}`)
 const receivedDelta = computed(() => percentChange(shipCur.value.received, shipPrev.value.received))
 const shipDaysPeriod = computed(() => shipmentDaily(ships.value.list, unit.value.primary, periodDays.value, now.value))
@@ -505,13 +572,15 @@ const feedLoading = computed(() => anyLoading.value)
 const feedErrors = computed(() => [
   sensus.value.error && t('dashboard.source.sensus'),
   plans.value.error && t('dashboard.source.plans'),
-  ships.value.error && t('dashboard.source.ships')
+  ships.value.error && t('dashboard.source.ships'),
+  reports.value.error && t('dashboard.source.reports')
 ].filter(Boolean))
 const feedAll = computed(() => locale.value && buildFeed({
   plans: plans.value.list,
   pending: pendingAll.value,
   shipDays: shipDaysPeriod.value,
   unitName: unit.value.primary?.name || '',
+  reports: reports.value.list,
   now: now.value
 }))
 const feed = computed(() => feedAll.value.filter((i) => (!feedKind.value || i.kind === feedKind.value) && (!feedLevel.value || i.level === feedLevel.value)))
@@ -575,7 +644,7 @@ const feed = computed(() => feedAll.value.filter((i) => (!feedKind.value || i.ki
 
 .dash :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-.dash__kpis { display: grid; gap: 12px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dash__kpis { display: grid; gap: 12px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
 /* ── Kartu KPI gaya Material 3 ─────────────────────────────────────────── */
 .kc {
@@ -667,6 +736,15 @@ td.state { white-space: normal; }
 .pending li { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 6px; background: var(--surface-muted); }
 .pending__main { flex: 1; min-width: 0; display: grid; gap: 1px; font-size: 13px; }
 .pending__meta, .pending__jobs { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pending__head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pending__head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pending__note { margin: 8px 0 0; font-size: 12px; color: var(--text-muted); }
+.prog { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.prog__bar { display: inline-flex; width: 64px; height: 6px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; border: 1px solid var(--border); }
+.prog__ok { background: var(--success); }
+.prog__wait { background: var(--warning, #f59e0b); }
+.prog__txt { font-size: 12px; font-variant-numeric: tabular-nums; }
+.prog__none { font-size: 12px; color: var(--text-muted); }
 .pending__more { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12px; color: var(--brand-strong); }
 
 .ship { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12px; }

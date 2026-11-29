@@ -1,4 +1,4 @@
-import { GROUPS, addDays, dateKey, dayDiff } from './model'
+import { GROUPS, TASK, addDays, dateKey, dayDiff } from './model'
 import i18n, { currentIntlLocale } from '../../i18n'
 
 const t = (...args) => i18n.global.t(...args)
@@ -10,6 +10,9 @@ const SELISIH_CRITICAL = 5
 const LATE_CRITICAL_DAYS = 7
 const STALE_HOURS = 24
 const STALE_SERIOUS_HOURS = 72
+// Laporan hasil kerja: boleh dikirim hari-H s.d. H+2 (keputusan PO 28 Nov 2026).
+export const REPORT_WINDOW_DAYS = 2
+const REPORT_OVERDUE_CRITICAL_DAYS = 3 // hari lewat batas kirim
 
 
 export function formatNumber(value, digits = 0) {
@@ -60,6 +63,54 @@ export function sensusDaily(list, days, today = new Date()) {
     s.groups.forEach((g) => { rows[i][g] += 1 })
   }
   return rows
+}
+
+// ── Laporan hasil kerja ────────────────────────────────────────────────────
+
+/** Laporan pekerja berstatus Selesai (menunggu verifikasi Mandor), yang paling lama lebih dulu. */
+export function pendingReports(reports) {
+  return (reports || [])
+    .filter((r) => r.status === TASK.DONE)
+    .map((r) => ({
+      key: `lp-${r.id}`,
+      kind: 'report',
+      id: r.id,
+      code: r.job,
+      worker: r.worker || '-',
+      block: r.block,
+      jobTypes: r.items.filter((i) => i.volume).map((i) => `${formatNumber(i.volume)} ${i.unit || i.name}`.trim()),
+      groups: r.group ? [r.group] : [],
+      createdAt: r.reportedAt,
+      sensusDate: r.date,
+      to: r.group ? `/${r.group}` : null,
+      sortKey: r.reportedAt || r.date || ''
+    }))
+    .sort((a, b) => String(a.sortKey).localeCompare(String(b.sortKey)))
+}
+
+/**
+ * Hasil kerja yang sudah Disetujui dengan tanggal kerja dalam rentang, dijumlah per isian
+ * (nama + satuan). Hasil: { reports, items: [{ name, unit, total }] } urut total terbesar.
+ */
+export function workResults(reports, from, to, group = null) {
+  const rows = (reports || []).filter((r) => r.status === TASK.APPROVED && inRange(r.date, from, to) && (!group || r.group === group))
+  const sums = new Map()
+  for (const r of rows) {
+    for (const i of r.items) {
+      const k = `${i.name}|${i.unit}`
+      const s = sums.get(k) || { name: i.name, unit: i.unit, total: 0 }
+      s.total += i.volume
+      sums.set(k, s)
+    }
+  }
+  return { reports: rows.length, items: [...sums.values()].filter((s) => s.total > 0).sort((a, b) => b.total - a.total) }
+}
+
+/** Hari lewat batas kirim laporan (H+2) untuk penugasan Diterima; 0 bila belum lewat. */
+export function reportOverdueDays(r, todayKey) {
+  if (r.status !== TASK.ACCEPTED || !r.date) return 0
+  const late = dayDiff(todayKey, r.date) - REPORT_WINDOW_DAYS
+  return late > 0 ? late : 0
 }
 
 // ── Pengiriman ─────────────────────────────────────────────────────────────
@@ -131,9 +182,10 @@ export function waitLabel(hours) {
 
 /**
  * Butir tindak lanjut dari data sungguhan. Tiap butir: { id, kind, level, text, to? }.
- * kind: 'telat' (rencana terlambat), 'tunggu' (sensus menunggu > 24 jam), 'timbang' (selisih > 2%).
+ * kind: 'telat' (rencana terlambat), 'tunggu' (sensus menunggu > 24 jam), 'timbang' (selisih > 2%),
+ * 'lapor' (laporan hasil kerja lewat H+2 belum dikirim), 'verif' (laporan menunggu verifikasi > 24 jam).
  */
-export function buildFeed({ plans, pending, shipDays, unitName, now = new Date() }) {
+export function buildFeed({ plans, pending, shipDays, unitName, reports = [], now = new Date() }) {
   const items = []
   for (const p of plans || []) {
     if (!p.lateDays) continue
@@ -157,6 +209,34 @@ export function buildFeed({ plans, pending, shipDays, unitName, now = new Date()
       text: t('dashboard.feed.sensusWaiting', { code: s.code, block: s.block, wait: waitLabel(h) }),
       to: s.id !== null && s.id !== undefined ? `/sensus/${s.id}` : null,
       group: s.groups?.[0] || null
+    })
+  }
+  const todayKey = dateKey(now)
+  for (const r of reports || []) {
+    const late = reportOverdueDays(r, todayKey)
+    if (late) {
+      items.push({
+        id: `lapor-${r.id}`,
+        kind: 'lapor',
+        level: late >= REPORT_OVERDUE_CRITICAL_DAYS ? 'kritis' : 'serius',
+        sortValue: late * 24,
+        text: t('dashboard.feed.reportOverdue', { worker: r.worker || '-', job: r.job, date: formatDay(r.date, true), days: late }),
+        to: r.group ? `/${r.group}` : null,
+        group: r.group
+      })
+      continue
+    }
+    if (r.status !== TASK.DONE) continue
+    const h = hoursSince(r.reportedAt, now)
+    if (h === null || h <= STALE_HOURS) continue
+    items.push({
+      id: `verif-${r.id}`,
+      kind: 'verif',
+      level: h > STALE_SERIOUS_HOURS ? 'serius' : 'peringatan',
+      sortValue: h,
+      text: t('dashboard.feed.reportWaiting', { worker: r.worker || '-', job: r.job, wait: waitLabel(h) }),
+      to: r.group ? `/${r.group}` : null,
+      group: r.group
     })
   }
   for (const d of shipDays || []) {
