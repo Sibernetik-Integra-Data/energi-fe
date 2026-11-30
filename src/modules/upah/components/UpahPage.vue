@@ -132,7 +132,7 @@ const viewAll = computed(() => canViewAllWages(me.value))
 // Mandor: upah sendiri + pekerja yang laporannya ia setujui.
 const isMandor = computed(() => isMandorAccess(me.value))
 const PRESETS = ['today', 'week', 'month', 'lastMonth']
-const PALETTE = ['var(--success)', '#4674ba', '#d9a400', '#b8a44c', '#7286A0', '#DD5832']
+const PALETTE = ['var(--success)', '#4674ba', '#d9a400', '#8e5ea2', '#7286A0', '#DD5832']
 
 const preset = ref('month')
 const from = ref(presetRange('month').from)
@@ -243,7 +243,7 @@ onMounted(load)
 .up-sum-total strong { font-size: 22px; letter-spacing: -.01em; }
 .up-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin: 12px 0 10px; background: var(--border); }
 .up-bar span { height: 100%; }
-.up-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 16px; font-size: 12.5px; }
+.up-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 20px; white-space: nowrap; font-size: 12.5px; }
 .up-legend li, .up-lines li { display: flex; align-items: center; gap: 8px; }
 .up-legend b { margin-left: auto; font-weight: 600; }
 .up-legend small { width: 34px; text-align: right; }
