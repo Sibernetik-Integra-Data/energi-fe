@@ -268,5 +268,5 @@ onMounted(load)
 .up-lines li b { margin-left: auto; font-weight: 600; }
 .up-lines li.zero { color: var(--text-muted); }
 @media (max-width: 640px) { .up-task header { flex-wrap: wrap; } }
-@media (max-width: 1100px) { .up-charts { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .up-charts { grid-template-columns: minmax(0, 1fr); } }
 </style>

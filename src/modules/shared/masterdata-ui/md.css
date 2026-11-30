@@ -73,7 +73,7 @@
 .md-bars { display: flex; align-items: flex-end; gap: 10px; height: 124px; margin-top: 16px; }
 .md-bar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: inherit; height: 100%; justify-content: flex-end; border-radius: 8px; }
 .md-bar__stack { width: 100%; max-width: 44px; display: flex; flex-direction: column-reverse; border-radius: 8px 8px 4px 4px; overflow: hidden; }
-.md-bar__lbl { font-size: 11.5px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+.md-bar__lbl { font-size: 11.5px; color: var(--text-muted); font-weight: 600; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: clip; }
 .md-bar[aria-pressed="true"] .md-bar__lbl { color: var(--brand-strong); }
 .md-bar[aria-pressed="true"] .md-bar__stack { outline: 2px solid var(--brand); outline-offset: 2px; }
 
