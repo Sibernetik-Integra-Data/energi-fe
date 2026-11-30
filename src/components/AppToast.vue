@@ -3,20 +3,20 @@
         <div class="fixed bottom-6 right-6 z-[9999] flex flex-col-reverse gap-2 items-end pointer-events-none">
             <TransitionGroup name="toast">
                 <div
-                    v-for="t in toasts"
-                    :key="t.id"
+                    v-for="toast in toasts"
+                    :key="toast.id"
                     class="pointer-events-auto flex items-start gap-3 px-4 py-3.5 rounded-xl text-sm max-w-xs w-full"
-                    :style="cardStyle(t.type)">
-                    <span class="text-base leading-none mt-0.5 flex-shrink-0" :style="{ color: accentVar(t.type) }">
-                        {{ icons[t.type] || icons.info }}
+                    :style="cardStyle(toast.type)">
+                    <span class="text-base leading-none mt-0.5 flex-shrink-0" :style="{ color: accentVar(toast.type) }">
+                        {{ icons[toast.type] || icons.info }}
                     </span>
-                    <span class="flex-1 leading-snug font-medium" :style="{ color: 'var(--text)' }">{{ t.message }}</span>
+                    <span class="flex-1 leading-snug font-medium" :style="{ color: 'var(--text)' }">{{ toast.message }}</span>
                     <button
                         type="button"
                         class="flex-shrink-0 border-0 bg-transparent cursor-pointer leading-none p-0 transition-opacity hover:opacity-100 opacity-40"
                         :style="{ color: 'var(--text-muted)' }"
                         :aria-label="t('common.close')"
-                        @click="dismiss(t.id)">
+                        @click="dismiss(toast.id)">
                         &times;
                     </button>
                 </div>
@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+// Variabel loop bernama `toast`, bukan `t`: `t` adalah fungsi terjemahan (vue-i18n).
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 import { useToast } from '../utils/toast'
