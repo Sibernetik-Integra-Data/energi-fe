@@ -78,7 +78,7 @@
           </header>
           <p v-if="it.error" class="up-warn">{{ it.error }}</p>
           <ul>
-            <li v-for="c in it.components" :key="c.code" :class="{ helper: !c.include_in_total }"><span>{{ c.name }}</span><span>{{ money(c.value) }}</span></li>
+            <li v-for="c in it.components" :key="c.code" :class="{ helper: !c.include_in_total }"><span>{{ c.name }}</span><span>{{ c.include_in_total ? money(c.value) : num(c.value) }}</span></li>
           </ul>
           <footer><span>{{ t('upah.taskTotal') }}</span><b>{{ it.total === null ? '—' : money(it.total) }}</b></footer>
         </article>
@@ -120,6 +120,8 @@ const loading = ref(false); const error = ref('')
 const search = ref(''); const picked = ref(''); const onlyErrors = ref(false); const detail = ref(null)
 
 const money = (n) => `Rp${Number(n || 0).toLocaleString(currentIntlLocale(), { maximumFractionDigits: 0 })}`
+// Komponen bantu (mis. target pohon) bukan rupiah: tampilkan sebagai angka biasa.
+const num = (n) => Number(n || 0).toLocaleString(currentIntlLocale(), { maximumFractionDigits: 2 })
 const fmtDay = (k) => (void locale.value, k ? new Date(`${k}T00:00:00`).toLocaleDateString(currentIntlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const fmtShort = (k) => (void locale.value, new Date(`${k}T00:00:00`).toLocaleDateString(currentIntlLocale(), { day: 'numeric', month: 'short' }))
 const initial = (name) => String(name || '#').trim().charAt(0).toUpperCase() || '#'

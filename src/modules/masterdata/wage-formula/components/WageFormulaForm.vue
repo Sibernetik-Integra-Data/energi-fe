@@ -68,7 +68,7 @@
         <ul>
           <li v-for="c in tryResult.components" :key="c.code" :class="{ me: c.code === form.code.toLowerCase(), helper: !c.include_in_total }">
             <span>{{ c.name }} <code>{{ c.code }}</code><small v-if="!c.include_in_total"> · {{ t('wageFormula.helper') }}</small></span>
-            <b>{{ money(c.value) }}</b>
+            <b>{{ c.include_in_total ? money(c.value) : num(c.value) }}</b>
           </li>
         </ul>
         <p v-if="tryResult.total !== null" class="wf-try__total"><span>{{ t('wageFormula.try.total') }}</span><b>{{ money(tryResult.total) }}</b></p>
@@ -125,6 +125,8 @@ const varsOf = (k) => vars.value.filter((v) => v.kind === k && (k !== 'component
   (v.name !== form.code.toLowerCase() && Number(orderOf(v.name)) < Number(form.sort_order))))
 const volumeVars = computed(() => varsOf('volume'))
 const money = (n) => `Rp${Number(n || 0).toLocaleString(currentIntlLocale(), { maximumFractionDigits: 2 })}`
+// Komponen bantu (mis. target pohon) bukan rupiah: tampilkan sebagai angka biasa.
+const num = (n) => Number(n || 0).toLocaleString(currentIntlLocale(), { maximumFractionDigits: 2 })
 
 watch(() => props.visible, (visible) => {
   if (!visible) return
