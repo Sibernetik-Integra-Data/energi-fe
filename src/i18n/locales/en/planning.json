@@ -90,7 +90,8 @@
       "planned": "Planned",
       "in_progress": "In progress",
       "late": "Late",
-      "done": "Done"
+      "done": "Done",
+      "cancelled": "Cancelled"
     },
     "chart": {
       "title": "Plans per group",
@@ -186,6 +187,29 @@
         "beforeSensus": "Cannot be before the census date ({date}).",
         "notesTooLong": "Notes can be at most {max2} characters."
       }
+    },
+    "cancel": {
+      "action": "Cancel plan",
+      "aria": "Cancel plan {job} at {plots}",
+      "title": "Cancel plan?",
+      "text": "The plan is kept with status Cancelled. Foremen can no longer assign workers; approved tasks still count for wages; the census detail can be planned again.",
+      "reason": "Cancellation reason",
+      "confirm": "Cancel plan",
+      "done": "Plan cancelled",
+      "failed": "Failed to cancel plan"
+    },
+    "ext": {
+      "title": "Extra Day Requests",
+      "subtitle": "From foremen. Approve = plan end date is extended.",
+      "by": "Requested by {name} · {date}",
+      "plusDays": "+{n} days",
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejectTitle": "Reject request?",
+      "rejectReason": "Rejection reason",
+      "approved": "Request approved; plan extended",
+      "rejected": "Request rejected",
+      "failed": "Failed to process request"
     }
   }
 }

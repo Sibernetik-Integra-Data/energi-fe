@@ -90,7 +90,8 @@
       "planned": "Direncanakan",
       "in_progress": "Berjalan",
       "late": "Terlambat",
-      "done": "Selesai"
+      "done": "Selesai",
+      "cancelled": "Dibatalkan"
     },
     "chart": {
       "title": "Rencana per kelompok",
@@ -186,6 +187,29 @@
         "beforeSensus": "Tidak boleh sebelum tanggal sensus ({date}).",
         "notesTooLong": "Catatan maksimal {max2} karakter."
       }
+    },
+    "cancel": {
+      "action": "Batalkan rencana",
+      "aria": "Batalkan rencana {job} di {plots}",
+      "title": "Batalkan rencana?",
+      "text": "Rencana tetap tersimpan dengan status Dibatalkan. Mandor tidak bisa menugaskan pekerja lagi; tugas yang sudah disetujui tetap dihitung upahnya; rincian sensus bisa direncanakan ulang.",
+      "reason": "Alasan pembatalan",
+      "confirm": "Batalkan rencana",
+      "done": "Rencana dibatalkan",
+      "failed": "Gagal membatalkan rencana"
+    },
+    "ext": {
+      "title": "Pengajuan Penambahan Hari",
+      "subtitle": "Dari Mandor. Setuju = tanggal akhir rencana diperpanjang.",
+      "by": "Diajukan {name} · {date}",
+      "plusDays": "+{n} hari",
+      "approve": "Setujui",
+      "reject": "Tolak",
+      "rejectTitle": "Tolak pengajuan?",
+      "rejectReason": "Alasan penolakan",
+      "approved": "Pengajuan disetujui; rencana diperpanjang",
+      "rejected": "Pengajuan ditolak",
+      "failed": "Gagal memproses pengajuan"
     }
   }
 }

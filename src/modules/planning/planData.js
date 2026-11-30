@@ -31,18 +31,20 @@ export function laborProgress(labors) {
 }
 
 /**
- * Status tampilan rencana: done (selesai/dibatalkan/tanggal selesai aktual), late (lewat
- * tanggal akhir), in_progress (sudah mulai), planned.
+ * Status tampilan rencana: cancelled (dibatalkan, alasan wajib), done (selesai/tanggal selesai
+ * aktual), late (lewat tanggal akhir), in_progress (sudah mulai), planned.
  */
 export function planStatus(plan, today = todayKey()) {
   const s = String(plan.status || '').toLowerCase()
-  if (s === 'done' || s === 'cancelled' || plan.actualEndDate) return 'done'
+  if (s === 'cancelled') return 'cancelled'
+  if (s === 'done' || plan.actualEndDate) return 'done'
   if (plan.endDate && plan.endDate < today) return 'late'
   if (s === 'in_progress' || plan.actualStartDate || (plan.startDate && plan.startDate <= today)) return 'in_progress'
   return 'planned'
 }
-export const STATUS_TONE = { planned: 'info', in_progress: 'warning', late: 'danger', done: 'success' }
-export const isActive = (status) => status !== 'done'
+export const STATUS_TONE = { planned: 'info', in_progress: 'warning', late: 'danger', done: 'success', cancelled: 'neutral' }
+export const isActive = (status) => status !== 'done' && status !== 'cancelled'
+export const CANCEL_REASON_MAX = 1000
 
 /** Jumlah rencana yang berjalan per hari untuk `n` hari mulai `from`. */
 export function dailyLoad(plans, from, n) {

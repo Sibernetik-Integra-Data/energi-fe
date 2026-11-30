@@ -91,12 +91,17 @@ function mapPlanningItem(p) {
     actualStartDate: toDateOnlyString(p.actual_start_date),
     actualEndDate: toDateOnlyString(p.actual_end_date),
     status: p.status || '',
+    cancelReason: p.cancel_reason || '',
+    cancelledBy: p.cancelled_by || '',
+    cancelledAt: p.cancelled_at || '',
     notes: p.notes || ''
   }
 }
 
 export async function loadPlannings(filters = {}) {
   const params = new URLSearchParams()
+  // Halaman Perencanaan juga menampilkan rencana yang dibatalkan (bawaan server: disembunyikan).
+  params.set('include_cancelled', '1')
   if (filters.idSensus) params.set('idSensus', filters.idSensus)
   if (filters.page) params.set('page', filters.page)
   if (filters.limit) params.set('limit', filters.limit)
@@ -120,6 +125,23 @@ export async function updatePlanning(id, payload) {
     body: JSON.stringify(payload)
   })
   return resp.data ? mapPlanningItem(resp.data) : null
+}
+
+/** Batalkan rencana dengan alasan (rencana tetap tersimpan; rincian sensus terbuka lagi). */
+export async function cancelPlanning(id, reason) {
+  const resp = await signedApiFetch(`/planning/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason }) })
+  return resp.data ? mapPlanningItem(resp.data) : null
+}
+
+/** Pengajuan Penambahan Hari (Mandor). status: pending | approved | rejected. */
+export async function loadExtensions(status = 'pending') {
+  const resp = await signedApiFetch(`/plan-extensions?status=${encodeURIComponent(status)}`, { method: 'GET' })
+  return Array.isArray(resp.data) ? resp.data : []
+}
+
+export async function reviewExtension(id, decision, notes = '') {
+  const resp = await signedApiFetch(`/plan-extensions/${id}/review`, { method: 'POST', body: JSON.stringify({ decision, notes }) })
+  return resp.data || null
 }
 
 export async function deletePlanning(id) {

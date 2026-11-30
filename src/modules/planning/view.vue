@@ -10,6 +10,7 @@
           @add="(el) => openForm(null, el)" @plan="openPrefill" />
 
         <p v-if="!canWrite" class="pl-ro"><MdIcon name="info" :size="16" /> {{ t('planning.readonly') }}</p>
+        <PlanningExtensions :items="extensions" :can-write="canWrite" :on-review="(id, d, n) => props.controller.decideExtension(id, d, n)" @reviewed="onExtensionReviewed" />
         <div v-if="fetchError" class="pl-banner" role="alert">
           <MdIcon name="alert" :size="18" /> {{ fetchError }}
           <button type="button" class="md-btn md-btn--sm" @click="loadAll">{{ t('planning.retry') }}</button>
@@ -62,13 +63,17 @@
                   </template>
                   <template #cell-blocks="{ row }">{{ row.blocks.join(', ') || '—' }}</template>
                   <template #cell-startDate="{ row }">{{ fmtRange(row) }}<div class="pl-muted pl-small">{{ t('planning.days', { n: row.days }) }}</div></template>
-                  <template #cell-status="{ row }"><MdBadge :tone="STATUS_TONE[row.status]">{{ t(`planning.status.${row.status}`) }}</MdBadge></template>
+                  <template #cell-status="{ row }"><MdBadge :tone="STATUS_TONE[row.status]">{{ t(`planning.status.${row.status}`) }}</MdBadge>
+                    <div v-if="row.status === 'cancelled' && row.cancelReason" class="pl-muted pl-small pl-cancel-reason" :title="row.cancelReason">{{ row.cancelReason }}</div></template>
                   <template #cell-progress="{ row }">
                     <div class="pl-prog"><span>{{ progressText(row) }}</span>
                       <span v-if="row.progress.total" class="pl-prog__bar" role="img" :aria-label="progressText(row)"><i :style="{ width: `${(row.progress.approved / row.progress.total) * 100}%` }" /></span></div>
                   </template>
                   <template v-if="canWrite" #actions="{ row }">
-                    <button type="button" class="md-icon-btn" :aria-label="t('planning.editAria', { job: row.jobType, plots: row.blocks.join(', ') })" @click="openForm(row, $event.currentTarget)"><MdIcon name="edit" /></button>
+                    <template v-if="row.status !== 'cancelled'">
+                      <button type="button" class="md-icon-btn" :aria-label="t('planning.editAria', { job: row.jobType, plots: row.blocks.join(', ') })" @click="openForm(row, $event.currentTarget)"><MdIcon name="edit" /></button>
+                      <button type="button" class="md-icon-btn" :title="t('planning.cancel.action')" :aria-label="t('planning.cancel.aria', { job: row.jobType, plots: row.blocks.join(', ') })" @click="askCancel(row)"><MdIcon name="x" /></button>
+                    </template>
                     <button type="button" class="md-icon-btn md-icon-btn--danger" :aria-label="t('planning.deleteAria', { job: row.jobType, plots: row.blocks.join(', ') })" @click="askDelete(row)"><MdIcon name="trash" /></button>
                   </template>
                   <template #card="{ row }">
@@ -97,6 +102,19 @@
     <PlanningForm :open="formOpen" :edit-item="editing" :catalog="catalog" :catalog-loading="catalogLoading" :prefill="prefill" :today="today"
       :on-save="save" @close="closeForm" @saved="loadAll" />
 
+    <MdModal :open="!!cancelling" :title="t('planning.cancel.title')" :subtitle="cancelling ? `${cancelling.jobType} · ${cancelling.blocks.join(', ')} · ${fmtRange(cancelling)}` : ''" size="sm" alert @close="!cancelBusy && (cancelling = null)">
+      <p class="pl-muted pl-small" style="margin: 0 0 10px">{{ t('planning.cancel.text') }}</p>
+      <label class="pl-cancel-field">
+        <span>{{ t('planning.cancel.reason') }} *</span>
+        <textarea v-model.trim="cancelReason" rows="3" :maxlength="CANCEL_REASON_MAX" />
+      </label>
+      <template #footer>
+        <div v-if="cancelError" class="md-modal__error" style="flex: 1 1 100%; margin-bottom: 4px" role="alert">{{ cancelError }}</div>
+        <button type="button" class="md-btn" :disabled="cancelBusy" @click="cancelling = null">{{ t('mdui.cancel') }}</button>
+        <button type="button" class="md-btn md-btn--danger" :disabled="cancelBusy || !cancelReason" @click="doCancel"><MdIcon name="x" />{{ t('planning.cancel.confirm') }}</button>
+      </template>
+    </MdModal>
+
     <MdConfirm :open="!!deleting" :title="t('planning.delete.title')" :busy="deletingBusy" :error="deleteError" @cancel="deleting = null" @confirm="doDelete">
       <template v-if="deleting">
         {{ t('planning.delete.before') }} <b>{{ deleting.jobType }}</b> ({{ deleting.blocks.join(', ') }}, {{ fmtRange(deleting) }})?
@@ -120,13 +138,14 @@ import BaseSidebar from '../shared/sidebar'
 import PlanningHero from './components/PlanningHero.vue'
 import PlanningGantt from './components/PlanningGantt.vue'
 import PlanningForm from './components/PlanningForm.vue'
-import { MdBadge, MdBarChart, MdConfirm, MdDataTable, MdIcon, MdKpi } from '../shared/masterdata-ui'
+import PlanningExtensions from './components/PlanningExtensions.vue'
+import { MdBadge, MdBarChart, MdConfirm, MdDataTable, MdIcon, MdKpi, MdModal } from '../shared/masterdata-ui'
 import { logoutFromKeycloak, profileToUser, getAuthenticatedUser } from '../../auth/keycloak'
 import { useAppStore } from '../../stores'
 import { canManagePlanning } from '../../auth/access'
 import { useToast } from '../../utils/toast'
 import { currentIntlLocale } from '../../i18n'
-import { GROUP_KEYS, MIN_DAYS, STATUS_TONE, addDays, daysIncl, isActive, parseKey, planStatus, todayKey } from './planData'
+import { CANCEL_REASON_MAX, GROUP_KEYS, MIN_DAYS, STATUS_TONE, addDays, daysIncl, isActive, parseKey, planStatus, todayKey } from './planData'
 import { groupColor } from './planUi'
 import './planning.css'
 
@@ -148,6 +167,7 @@ const catalog = ref([])
 const loading = ref(true)
 const catalogLoading = ref(true)
 const fetchError = ref('')
+const extensions = ref([])
 
 const plans = computed(() => rawPlans.value.map((p) => ({
   ...p,
@@ -159,7 +179,8 @@ async function loadAll() {
   today.value = todayKey()
   fetchError.value = ''
   catalogLoading.value = true
-  const [plansRes, catRes] = await Promise.allSettled([props.controller.fetchPlannings(), props.controller.fetchSensusCatalog()])
+  const [plansRes, catRes, extRes] = await Promise.allSettled([props.controller.fetchPlannings(), props.controller.fetchSensusCatalog(), props.controller.fetchExtensions('pending')])
+  extensions.value = extRes.status === 'fulfilled' ? extRes.value : []
   if (plansRes.status === 'fulfilled') rawPlans.value = plansRes.value
   else { console.error('[Planning] Gagal memuat rencana:', plansRes.reason); fetchError.value = plansRes.reason?.message || t('planning.loadFailed') }
   if (catRes.status === 'fulfilled') catalog.value = catRes.value
@@ -191,8 +212,8 @@ const filtered = computed(() => {
 })
 
 // ── Tabel & diagram ──
-const STATUSES = ['planned', 'in_progress', 'late', 'done']
-const STATUS_COLOR = { planned: 'var(--info)', in_progress: 'var(--warning)', late: 'var(--danger)', done: 'var(--success)' }
+const STATUSES = ['planned', 'in_progress', 'late', 'done', 'cancelled']
+const STATUS_COLOR = { planned: 'var(--info)', in_progress: 'var(--warning)', late: 'var(--danger)', done: 'var(--success)', cancelled: 'var(--text-muted)' }
 const columns = computed(() => [
   { key: 'jobType', label: t('planning.col.job') },
   { key: 'blocks', label: t('planning.col.plots'), sortValue: (r) => r.blocks.join(',') },
@@ -223,7 +244,7 @@ const editing = ref(null)
 const prefill = ref(null)
 let lastTrigger = null
 function openForm(plan, trigger) {
-  if (!canWrite.value) return
+  if (!canWrite.value || plan?.status === 'cancelled') return
   lastTrigger = trigger || document.activeElement
   editing.value = plan
   prefill.value = null
@@ -252,6 +273,37 @@ async function save(id, payload) {
     await props.controller.savePlanning(payload)
     showToast(t('planning.created'))
   }
+}
+
+// ── Batalkan (alasan wajib; rencana tetap tersimpan, rincian sensus terbuka lagi) ──
+const cancelling = ref(null)
+const cancelReason = ref('')
+const cancelBusy = ref(false)
+const cancelError = ref('')
+function askCancel(plan) {
+  if (!canWrite.value) return
+  cancelling.value = plan
+  cancelReason.value = ''
+  cancelError.value = ''
+}
+async function doCancel() {
+  if (!cancelling.value || !cancelReason.value) return
+  cancelBusy.value = true
+  cancelError.value = ''
+  try {
+    await props.controller.cancelPlan(cancelling.value.id, cancelReason.value)
+    cancelling.value = null
+    showToast(t('planning.cancel.done'))
+    await loadAll()
+  } catch (err) {
+    cancelError.value = err?.message || t('planning.cancel.failed')
+  } finally {
+    cancelBusy.value = false
+  }
+}
+async function onExtensionReviewed(decision) {
+  showToast(t(decision === 'approve' ? 'planning.ext.approved' : 'planning.ext.rejected'))
+  await loadAll()
 }
 
 // ── Hapus ──
