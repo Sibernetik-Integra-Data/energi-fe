@@ -35,6 +35,7 @@
     "signedInAs": "Masuk sebagai:",
     "show": "Tampilkan sidebar",
     "hide": "Sembunyikan sidebar",
+    "openMenu": "Buka menu",
     "openGroup": "Buka {label}",
     "closeGroup": "Tutup {label}"
   },

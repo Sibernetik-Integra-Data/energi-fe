@@ -35,6 +35,7 @@
     "signedInAs": "Signed in as:",
     "show": "Show sidebar",
     "hide": "Hide sidebar",
+    "openMenu": "Open menu",
     "openGroup": "Open {label}",
     "closeGroup": "Close {label}"
   },

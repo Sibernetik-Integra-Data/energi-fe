@@ -1,8 +1,13 @@
 <template>
-  <aside :class="[
+  <Teleport to="body">
+    <div v-if="mobileNavOpen" class="app-sidebar-backdrop" aria-hidden="true" @click="closeMobileNav"></div>
+  </Teleport>
+  <aside id="app-sidebar" :class="[
+    'app-sidebar',
+    mobileNavOpen ? 'is-open' : '',
     'relative flex flex-col h-screen top-0 shrink-0 border-r border-(--border) bg-(--surface) transition-[width] duration-200 ease-in-out',
     isCollapsed ? 'w-17' : 'w-65',
-  ]">
+  ]" @keydown.esc="closeMobileNav">
     <!-- Brand / Logo -->
     <div :class="[
       'flex items-center border-b border-(--border) h-15 shrink-0',
@@ -186,7 +191,7 @@
 
     <!-- Collapse toggle (modern floating circular button) -->
     <button type="button"
-      class="absolute top-1/2 -right-7 z-40 -translate-y-1/2 flex items-center justify-center h-10 w-10 rounded-full bg-(--surface-muted) border border-(--border) shadow-[0_8px_24px_rgba(2,6,23,0.16)] text-(--text) transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--brand) cursor-pointer"
+      class="app-sidebar-toggle absolute top-1/2 -right-7 z-40 -translate-y-1/2 flex items-center justify-center h-10 w-10 rounded-full bg-(--surface-muted) border border-(--border) shadow-[0_8px_24px_rgba(2,6,23,0.16)] text-(--text) transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--brand) cursor-pointer"
       :aria-label="isCollapsed ? t('sidebar.show') : t('sidebar.hide')" :aria-pressed="isCollapsed"
       @click="isCollapsed = !isCollapsed" :title="isCollapsed ? t('sidebar.show') : t('sidebar.hide')">
       <BaseIcon :name="isCollapsed ? 'chevron-right' : 'chevron-left'" :size="16"
@@ -208,12 +213,27 @@ import { cloneNavigation, getCachedSidebarNavigation, loadStrapiSidebarNavigatio
 import { currentLocaleCode, onLocaleChange } from "../../../i18n";
 import { canViewAuditLog } from "../../../auth/access";
 import { cmsBrand } from "../../../utils/cmsTheme";
+import { MOBILE_NAV_QUERY, mobileNavOpen, closeMobileNav } from "./mobileNav";
 
 const { t, locale } = useI18n();
 const labelOf = (item) => navLabelFor(item, t, locale.value);
 const isCollapsed = ref(false);
 const router = useRouter();
 const route = useRoute();
+
+// Layar kecil: sidebar menjadi laci; tutup saat pindah halaman, dan jangan pakai mode ciut.
+watch(() => route.fullPath, () => closeMobileNav());
+let mobileMq = null;
+const onMobileChange = () => {
+  if (mobileMq?.matches) isCollapsed.value = false;
+  else closeMobileNav();
+};
+onMounted(() => {
+  mobileMq = window.matchMedia?.(MOBILE_NAV_QUERY) || null;
+  mobileMq?.addEventListener?.('change', onMobileChange);
+  onMobileChange();
+});
+onBeforeUnmount(() => mobileMq?.removeEventListener?.('change', onMobileChange));
 const expandedGroups = ref(new Set());
 /** Groups the user explicitly collapsed — wins over auto-expand when a child route is active. */
 const userCollapsedGroups = ref(new Set());
@@ -317,6 +337,7 @@ function isJustSelected(item) {
 
 function onNavigate(item) {
   if (item?.to) markJustSelected(item.to);
+  if (item?.to) closeMobileNav();
   if (item?.to) {
     router.push(item.to).catch(() => { });
   }
@@ -457,6 +478,17 @@ watch(
 </script>
 
 <style scoped>
+.app-sidebar-backdrop { display: none; }
+@media (max-width: 920px) {
+  .app-sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 70; width: min(300px, 86vw) !important; height: 100dvh;
+    transform: translateX(-105%); transition: transform .22s ease; box-shadow: none; visibility: hidden;
+  }
+  .app-sidebar.is-open { transform: none; visibility: visible; box-shadow: 0 20px 60px rgb(2 6 23 / .3); }
+  .app-sidebar-toggle { display: none; }
+  .app-sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 65; background: rgb(15 23 42 / .45); }
+}
+@media (max-width: 920px) and (prefers-reduced-motion: reduce) { .app-sidebar { transition: none; } }
 :global(.theme-dark) .sidebar-item-button.is-active .sidebar-icon {
   color: #ffffff;
 }

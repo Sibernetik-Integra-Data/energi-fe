@@ -1,5 +1,9 @@
 <template>
   <header class="header" v-bind="$attrs">
+    <button type="button" class="header__menu" :aria-label="t('sidebar.openMenu')" aria-controls="app-sidebar"
+      :aria-expanded="mobileNavOpen" @click="toggleMobileNav">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
     <div class="header__title">
       <p class="header__eyebrow">{{ shownEyebrow }}</p>
       <h1>{{ shownTitle }}</h1>
@@ -115,6 +119,7 @@ import { useI18n } from 'vue-i18n'
 import BaseIcon from '../icon'
 import LanguageSwitch from '../../../components/LanguageSwitch.vue'
 import { NAV_KEY_BY_PATH } from '../sidebar/navLabels'
+import { mobileNavOpen, toggleMobileNav } from '../sidebar/mobileNav'
 import AnnouncementBanner from '../announcement/AnnouncementBanner.vue'
 import { pageSettingsFor } from '../modules/moduleAvailability'
 
@@ -562,21 +567,24 @@ onBeforeUnmount(() => {
   color: var(--text);
 }
 
+.header__menu { display: none; }
+
+@media (max-width: 920px) {
+  .header { gap: 10px; }
+  .header__title { flex: 1; min-width: 0; }
+  .header__title h1, .header__title p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .header__menu {
+    display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; flex: none;
+    width: 40px; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); cursor: pointer;
+  }
+  .header__menu span { display: block; height: 2px; border-radius: 2px; background: var(--text); }
+  .header__menu:focus-visible { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+}
+
 @media (max-width: 720px) {
-  .header {
-    min-height: 60px;
-    padding: 12px 18px;
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .header__actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .header__user {
-    margin-left: auto;
-  }
+  .header { min-height: 60px; padding: 10px 12px; }
+  .header__actions { gap: 6px; }
+  .header__divider, .header__user-copy, .header__user-chevron { display: none; }
 }
 </style>
