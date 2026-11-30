@@ -116,7 +116,7 @@ const user = computed(() => profileToUser(appStore.profile) || getAuthenticatedU
 const navigation = sharedNavigation
 
 // Warna tetap per urutan kelompok (sama dengan palet popup upah).
-const PALETTE = ['#3e95cd', '#3cba9f', '#e8c3b9', '#8e5ea2', '#c45850', '#f2a93b', '#5b8c5a', '#7a7a7a']
+const PALETTE = ['#3e95cd', '#3cba9f', '#e07b39', '#8e5ea2', '#c45850', '#f2a93b', '#5b8c5a', '#7a7a7a']
 
 const today = getDefaultPerformancePeriod()
 const month = ref(today.month)
