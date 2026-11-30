@@ -14,6 +14,19 @@
     "allGuides": "Semua panduan",
     "notFound": "Panduan tidak ditemukan atau sudah tidak diterbitkan.",
     "updated": "Diperbarui {date}",
-    "download": "Unduh"
+    "download": "Unduh",
+    "heroTitle": "Ada yang bisa kami bantu?",
+    "clearSearch": "Hapus pencarian",
+    "count": "{n} panduan dalam {c} kategori",
+    "featured": "Pintasan",
+    "read": "Baca",
+    "tagStart": "Mulai di sini",
+    "tagFlow": "Pahami alurnya",
+    "tagNew": "Yang baru",
+    "categories": "Kategori panduan",
+    "allCategories": "Semua",
+    "articles": "{n} panduan",
+    "moreTitle": "Belum menemukan jawabannya?",
+    "moreText": "Lihat tanya jawab, atau hubungi pengelola aplikasi."
   }
 }

@@ -14,6 +14,19 @@
     "allGuides": "All guides",
     "notFound": "Guide not found or no longer published.",
     "updated": "Updated {date}",
-    "download": "Download"
+    "download": "Download",
+    "heroTitle": "How can we help?",
+    "clearSearch": "Clear search",
+    "count": "{n} guides in {c} categories",
+    "featured": "Shortcuts",
+    "read": "Read",
+    "tagStart": "Start here",
+    "tagFlow": "Understand the flow",
+    "tagNew": "What is new",
+    "categories": "Guide categories",
+    "allCategories": "All",
+    "articles": "{n} guide | {n} guides",
+    "moreTitle": "Still need an answer?",
+    "moreText": "See the FAQ, or contact the app administrator."
   }
 }
