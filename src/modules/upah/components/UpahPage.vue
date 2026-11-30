@@ -172,6 +172,10 @@ const dayBars = computed(() => {
 })
 
 function inputText(it) {
+  // Volume dengan satuan dari server (600 Pohon · 552 Kg); data lama tanpa volumes memakai kode.
+  if (Array.isArray(it.volumes) && it.volumes.length) {
+    return it.volumes.filter((v) => Number(v.value) > 0).map((v) => `${num(v.value)} ${v.unit || v.code}`).join(' · ')
+  }
   const inputs = it.inputs || {}
   return Object.entries(inputs).filter(([k, v]) => /^[A-Z][A-Z0-9]*$/.test(k) && typeof v === 'number' && !k.includes('_')).map(([k, v]) => `${k} ${v}`).join(' · ')
 }
