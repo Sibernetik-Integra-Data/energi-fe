@@ -141,7 +141,7 @@ function workName(id) { return typeOfWorks.value.find((item) => Number(item.id) 
 function needName(id) { return typeOfNeeds.value.find((item) => Number(item.id) === Number(id))?.name || `#${id}` }
 function formatDate(value) { return value ? String(value).replace(/\.\d+/, '').replace('T', ' ').replace('Z', '') : '-' }
 const initial = (name) => String(name || '#').trim().charAt(0).toUpperCase() || '#'
-const accessLabel = (a) => (a === 'admin' ? t('fullfilMapping.admin') : a === 'pekerja' ? t('fullfilMapping.worker') : a || '—')
+const accessLabel = (a) => (a === 'admin' ? t('fullfilMapping.admin') : a === 'pekerja' ? t('fullfilMapping.worker') : a === 'aturan' ? t('fullfilMapping.byRule') : a || '—')
 const accessKey = (r) => r.access || '-'
 const viewKey = (r) => (r.is_view === 0 ? '0' : '1')
 const countAccess = (a) => rows.value.filter((r) => accessKey(r) === a).length

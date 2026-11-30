@@ -546,6 +546,7 @@
     "view": "Shown",
     "admin": "Admin",
     "worker": "Worker",
+    "byRule": "Follows Wage Rule",
     "noAccess": "No access",
     "shown": "Shown",
     "hidden": "Hidden",

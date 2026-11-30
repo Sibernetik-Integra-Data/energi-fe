@@ -56,7 +56,7 @@ const props = defineProps({ visible: Boolean, fullfil: Object, typeOfWorks: { ty
 const emit = defineEmits(['submit', 'cancel'])
 const { t } = useI18n()
 const isEdit = computed(() => Boolean(props.fullfil?.id))
-const accessOptions = computed(() => [{ value: '', label: t('fullfilMapping.accessDefault') }, { value: 'admin', label: t('fullfilMapping.admin') }, { value: 'pekerja', label: t('fullfilMapping.worker') }])
+const accessOptions = computed(() => [{ value: '', label: t('fullfilMapping.accessDefault') }, { value: 'admin', label: t('fullfilMapping.admin') }, { value: 'pekerja', label: t('fullfilMapping.worker') }, { value: 'aturan', label: t('fullfilMapping.byRule') }])
 const form = reactive({ name: '', title: '', tow_id: '', ton_id: '', access: '', notes: '', is_view: true })
 const errors = reactive({ name: '', tow_id: '', ton_id: '' })
 
