@@ -1,7 +1,7 @@
 {
   "performance": {
     "eyebrow": "Management",
-    "subtitle": "Monitor your estate operations and activities",
+    "subtitle": "Worker days from reports approved by the Foreman.",
     "totalWorkers": "Total workers",
     "totalWorkDays": "Total work days",
     "loading": "Loading performance data…",
@@ -33,6 +33,35 @@
       "workGroup": "Work group",
       "sensusId": "Census ID",
       "empty": "No reports for this period."
+    },
+    "ov": {
+      "prev": "Previous month",
+      "next": "Next month",
+      "reload": "Reload",
+      "kpiWorkers": "Active workers",
+      "kpiWorkersSub": "of {n} registered workers",
+      "kpiDays": "Approved work days",
+      "kpiDaysSub": "{n} calendar days with activity",
+      "kpiAvg": "Average per worker",
+      "kpiAvgSub": "work days per active worker",
+      "kpiWaiting": "Awaiting approval",
+      "kpiWaitingSub": "reports not yet reviewed by the Foreman",
+      "chartTitle": "Work days by date",
+      "chartSub": "Workers per day, by work group. Click a bar to filter.",
+      "dayAria": "{date}: {n} workers",
+      "other": "Other",
+      "worker": "Worker",
+      "total": "Total days",
+      "waiting": "Waiting",
+      "entity": "workers",
+      "empty": "No approved reports in this period yet.",
+      "search": "Search name or position",
+      "searchLabel": "Search workers",
+      "group": "Group",
+      "all": "All",
+      "dayChip": "Date {date}",
+      "tableAria": "Worker performance by work group",
+      "note": "Only Approved reports are counted. One date counts as one day even with several reports."
     }
   }
 }

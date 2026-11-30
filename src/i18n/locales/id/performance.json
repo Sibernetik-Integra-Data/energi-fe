@@ -1,25 +1,67 @@
 {
   "performance": {
     "eyebrow": "Manajemen",
-    "subtitle": "Pantau kegiatan dan operasional kebun Anda",
+    "subtitle": "Hari kerja pekerja dari laporan yang sudah disetujui Mandor.",
     "totalWorkers": "Total Pekerja",
     "totalWorkDays": "Total hari kerja",
     "loading": "Memuat data performa…",
     "loadError": "Gagal memuat data performa.",
     "action": "Aksi",
     "view": "Lihat",
-    "filters": { "month": "Bulan", "year": "Tahun" },
+    "filters": {
+      "month": "Bulan",
+      "year": "Tahun"
+    },
     "table": {
       "title": "Daftar Pekerja",
       "subtitle": "Ringkasan aktivitas pekerja pada periode yang dipilih.",
-      "name": "Nama", "position": "Jabatan", "workDays": "Jumlah Hari Kerja", "cleaning": "Jumlah Pembersihan",
-      "fertilizing": "Jumlah Pemupukan", "harvest": "Jumlah Panen", "totalWorkDays": "Total Hari Kerja",
-      "days": "{n} hari", "empty": "Tidak ada data pada periode ini."
+      "name": "Nama",
+      "position": "Jabatan",
+      "workDays": "Jumlah Hari Kerja",
+      "cleaning": "Jumlah Pembersihan",
+      "fertilizing": "Jumlah Pemupukan",
+      "harvest": "Jumlah Panen",
+      "totalWorkDays": "Total Hari Kerja",
+      "days": "{n} hari",
+      "empty": "Tidak ada data pada periode ini."
     },
     "worker": {
-      "loading": "Memuat laporan pekerjaan…", "loadError": "Gagal memuat laporan pekerjaan.",
-      "date": "Tanggal", "work": "Pekerjaan", "workGroup": "Tipe Pekerjaan", "sensusId": "ID Sensus",
+      "loading": "Memuat laporan pekerjaan…",
+      "loadError": "Gagal memuat laporan pekerjaan.",
+      "date": "Tanggal",
+      "work": "Pekerjaan",
+      "workGroup": "Tipe Pekerjaan",
+      "sensusId": "ID Sensus",
       "empty": "Tidak ada laporan pada periode ini."
+    },
+    "ov": {
+      "prev": "Bulan sebelumnya",
+      "next": "Bulan berikutnya",
+      "reload": "Muat ulang",
+      "kpiWorkers": "Pekerja aktif",
+      "kpiWorkersSub": "dari {n} pekerja terdaftar",
+      "kpiDays": "Hari kerja disetujui",
+      "kpiDaysSub": "{n} hari kalender ada kegiatan",
+      "kpiAvg": "Rata-rata per pekerja",
+      "kpiAvgSub": "hari kerja per pekerja aktif",
+      "kpiWaiting": "Menunggu persetujuan",
+      "kpiWaitingSub": "laporan belum diperiksa Mandor",
+      "chartTitle": "Hari kerja per tanggal",
+      "chartSub": "Jumlah pekerja per hari, menurut kelompok pekerjaan. Klik batang untuk menyaring.",
+      "dayAria": "{date}: {n} pekerja",
+      "other": "Lainnya",
+      "worker": "Pekerja",
+      "total": "Total hari",
+      "waiting": "Menunggu",
+      "entity": "pekerja",
+      "empty": "Belum ada laporan disetujui pada periode ini.",
+      "search": "Cari nama atau jabatan",
+      "searchLabel": "Cari pekerja",
+      "group": "Kelompok",
+      "all": "Semua",
+      "dayChip": "Tanggal {date}",
+      "tableAria": "Kinerja pekerja per kelompok pekerjaan",
+      "note": "Hanya laporan berstatus Disetujui yang dihitung. Satu tanggal dihitung satu hari walau ada beberapa laporan."
     }
   }
 }

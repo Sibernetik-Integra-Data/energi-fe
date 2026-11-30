@@ -1,5 +1,10 @@
 import { signedApiFetch } from '../../api/fetch'
 import { listPekerja } from '../masterdata/pekerja/model'
+import { listGroupOfWork } from '../masterdata/group-of-work/model'
+
+// Status laporan (type_of_accept): hanya laporan yang disetujui Mandor dihitung kinerjanya.
+export const REPORT_APPROVED = 5
+export const REPORT_WAITING = 3
 import { currentIntlLocale } from '../../i18n'
 
 // Month names in the active language, read when called.
@@ -28,13 +33,11 @@ function groupNameOf(labor) {
   return String(type.group_of_work_name || (typeof group === 'object' ? group?.name : group) || '').trim()
 }
 
-function categoryOf(labor) {
+function groupIdOf(labor) {
   const type = labor?.planning?.sensus_detail?.type_of_work || {}
-  const label = `${groupNameOf(labor)} ${type.name || ''}`.toLowerCase()
-  if (label.includes('bersih')) return 'cleaning'
-  if (label.includes('pupuk') || label.includes('pemupukan') || label.includes('fertiliz')) return 'fertilizing'
-  if (label.includes('panen') || label.includes('harvest')) return 'harvest'
-  return 'other'
+  const group = type.group_of_work
+  const id = typeof group === 'object' && group ? group.id : group
+  return id == null || id === '' ? '' : String(id)
 }
 
 export function mapLaborReport(row, planOverride = null) {
@@ -52,7 +55,8 @@ export function mapLaborReport(row, planOverride = null) {
     date: asDateOnly(row?.point_date || row?.date_plan || plan?.actual_start_date || plan?.start_date),
     workName: type.name || detail.description || '—',
     groupOfWork: groupNameOf(row) || '—',
-    category: categoryOf(row),
+    groupId: groupIdOf(row),
+    isAccept: Number(row?.is_accept ?? 0),
     sensusId: plan.id_sensus || detail.id_sensus || '—',
     planId: row?.plan_id || plan.id || null,
     status: row?.status || plan.status || '',
@@ -123,10 +127,11 @@ async function loadPlanningRows() {
 }
 
 export async function loadPerformanceOverviewData() {
-  const [workersResult, plans, laborRecords] = await Promise.all([
+  const [workersResult, plans, laborRecords, groups] = await Promise.all([
     listPekerja(),
     loadPlanningRows(),
-    loadRawLaborRows()
+    loadRawLaborRows(),
+    listGroupOfWork().catch(() => [])
   ])
   const workerById = new Map(workersResult.data.map((worker) => [String(worker.user_id), worker]))
   const planById = new Map(plans.map((plan) => [String(plan.id), plan]))
@@ -140,7 +145,11 @@ export async function loadPerformanceOverviewData() {
       planning: plan
     }, plan)
   }).filter((row) => row.userId)
-  return { workers: workersResult.data, laborRows }
+  const groupList = (Array.isArray(groups) ? groups : [])
+    .map((g) => ({ id: String(g.id), name: String(g.name || '').trim() }))
+    .filter((g) => g.id && g.name)
+    .sort((a, b) => Number(a.id) - Number(b.id))
+  return { workers: workersResult.data, laborRows, groups: groupList }
 }
 
 export async function loadWorkerPerformance(userId) {
@@ -160,8 +169,21 @@ function countUniqueDays(rows) {
   return new Set(rows.map((row) => row.date).filter(Boolean)).size
 }
 
-export function buildWorkerPerformanceRows(workers, laborRows, month, year) {
-  const periodRows = laborRows.filter((row) => matchesPeriod(row, month, year))
+// Kolom kelompok pekerjaan dibentuk dari master; kelompok yang tidak dikenal masuk "Lainnya" (id '').
+export function performanceColumns(groups, periodRows) {
+  const known = new Set(groups.map((g) => g.id))
+  const cols = groups.map((g) => ({ id: g.id, name: g.name }))
+  if (periodRows.some((r) => !known.has(r.groupId))) cols.push({ id: '', name: null })
+  return cols
+}
+
+export function periodLaborRows(laborRows, month, year) {
+  return laborRows.filter((row) => matchesPeriod(row, month, year))
+}
+
+export function buildWorkerPerformanceRows(workers, laborRows, month, year, groups = []) {
+  const periodRows = periodLaborRows(laborRows, month, year)
+  const known = new Set(groups.map((g) => g.id))
   const grouped = new Map()
   for (const row of periodRows) {
     if (!grouped.has(row.userId)) grouped.set(row.userId, [])
@@ -171,15 +193,19 @@ export function buildWorkerPerformanceRows(workers, laborRows, month, year) {
   return workers.map((worker) => {
     const userId = String(worker.user_id || worker.id || '')
     const rows = grouped.get(userId) || []
-    const categoryCount = (category) => countUniqueDays(rows.filter((row) => row.category === category))
+    const approved = rows.filter((row) => row.isAccept === REPORT_APPROVED)
+    const byGroup = {}
+    for (const row of approved) {
+      const key = known.has(row.groupId) ? row.groupId : ''
+      ;(byGroup[key] ||= new Set()).add(row.date)
+    }
     return {
       ...worker,
       user_id: userId,
-      workDays: countUniqueDays(rows),
-      cleaningDays: categoryCount('cleaning'),
-      fertilizingDays: categoryCount('fertilizing'),
-      harvestDays: categoryCount('harvest'),
-      reports: rows
+      workDays: countUniqueDays(approved),
+      byGroup: Object.fromEntries(Object.entries(byGroup).map(([k, v]) => [k, v.size])),
+      waiting: rows.filter((row) => row.isAccept === REPORT_WAITING).length,
+      reports: approved
     }
   })
 }
