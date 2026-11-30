@@ -192,6 +192,7 @@ onLocaleChange(loadPages)
   background: var(--surface); color: var(--text); font: inherit; font-size: 15px; box-shadow: 0 6px 20px rgb(0 0 0 / .05);
 }
 .hc-search input:focus { outline: none; border-color: var(--brand); box-shadow: var(--focus-ring, 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent)); }
+.hc-search input::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
 .hc-search__clear { position: absolute; right: 10px; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; }
 .hc-search__clear:hover { background: var(--surface-muted); }
 
