@@ -103,11 +103,13 @@
       :on-save="save" @close="closeForm" @saved="loadAll" />
 
     <MdModal :open="!!cancelling" :title="t('planning.cancel.title')" :subtitle="cancelling ? `${cancelling.jobType} · ${cancelling.blocks.join(', ')} · ${fmtRange(cancelling)}` : ''" size="sm" alert @close="!cancelBusy && (cancelling = null)">
-      <p class="pl-muted pl-small" style="margin: 0 0 10px">{{ t('planning.cancel.text') }}</p>
-      <label class="pl-cancel-field">
-        <span>{{ t('planning.cancel.reason') }} *</span>
-        <textarea v-model.trim="cancelReason" rows="3" :maxlength="CANCEL_REASON_MAX" />
-      </label>
+      <div class="pl-cancel-body">
+        <p class="pl-muted pl-small" style="margin: 0 0 10px">{{ t('planning.cancel.text') }}</p>
+        <label class="pl-cancel-field">
+          <span>{{ t('planning.cancel.reason') }} *</span>
+          <textarea v-model.trim="cancelReason" rows="3" :maxlength="CANCEL_REASON_MAX" />
+        </label>
+      </div>
       <template #footer>
         <div v-if="cancelError" class="md-modal__error" style="flex: 1 1 100%; margin-bottom: 4px" role="alert">{{ cancelError }}</div>
         <button type="button" class="md-btn" :disabled="cancelBusy" @click="cancelling = null">{{ t('mdui.cancel') }}</button>

@@ -105,6 +105,6 @@ async function reject() {
 .pl-ext__arrow { color: var(--text-muted); }
 .pl-ext__reason { color: var(--text-muted); font-style: italic; }
 .pl-ext__actions { display: flex; gap: 8px; }
-.pl-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.pl-field { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .pl-field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
 </style>

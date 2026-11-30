@@ -173,5 +173,6 @@ div.pl-gx__bar { cursor: default; }
 
 /* Batal rencana (30 Nov 2026) */
 .pl-cancel-reason { max-width: 220px; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-cancel-body { grid-column: 1 / -1; }
 .pl-cancel-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .pl-cancel-field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
