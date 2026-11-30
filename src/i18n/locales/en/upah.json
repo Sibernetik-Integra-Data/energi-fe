@@ -25,6 +25,10 @@
     "detail": "Details",
     "detailAria": "Wage details for {name}",
     "detailTitle": "Wage details for {name}",
+    "detailTasks": "{n} approved tasks",
+    "detailErrors": "{n} failed",
+    "detailTotal": "Total wage",
+    "basisLabel": "Basis",
     "taskTotal": "Task wage",
     "close": "Close",
     "kpi": {

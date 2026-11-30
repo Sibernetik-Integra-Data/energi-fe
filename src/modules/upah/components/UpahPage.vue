@@ -71,16 +71,38 @@
 
     <MdModal :open="!!detail" :title="detail ? t('upah.detailTitle', { name: detail.name }) : ''" :subtitle="t('upah.kpi.totalSub', { from: fmtDay(data.from), to: fmtDay(data.to) })" size="lg" @close="detail = null">
       <div v-if="detail" class="up-detail">
+        <section class="up-sum">
+          <div class="up-sum-head">
+            <span class="up-avatar">{{ initial(detail.name) }}</span>
+            <div class="up-sum-who"><b>{{ detail.name }}</b><span class="md-muted">{{ t('upah.detailTasks', { n: detail.tasks }) }}<template v-if="detail.errors"> · {{ t('upah.detailErrors', { n: detail.errors }) }}</template></span></div>
+            <div class="up-sum-total"><span class="md-muted">{{ t('upah.detailTotal') }}</span><strong>{{ money(detail.total) }}</strong></div>
+          </div>
+          <div v-if="detail.total > 0" class="up-bar" role="img" :aria-label="detail.parts.map((p) => `${p.name} ${money(p.value)}`).join(', ')">
+            <span v-for="p in detail.parts" :key="p.name" :style="{ width: `${(p.value / detail.total) * 100}%`, background: color(p.name) }" />
+          </div>
+          <ul class="up-legend">
+            <li v-for="p in detail.parts" :key="p.name"><i :style="{ background: color(p.name) }" />{{ p.name }}<b>{{ money(p.value) }}</b><small class="md-muted">{{ pct(p.value, detail.total) }}</small></li>
+          </ul>
+        </section>
         <article v-for="it in detail.items" :key="it.labor_plan_id" class="up-task" :class="{ bad: it.error }">
           <header>
-            <b>{{ fmtDay(it.date) }} · {{ it.job || '—' }}</b>
-            <span class="md-muted">{{ inputText(it) }}</span>
+            <div class="up-task-date"><b>{{ dayNum(it.date) }}</b><span>{{ monShort(it.date) }}</span></div>
+            <div class="up-task-title">
+              <b>{{ it.job || '—' }}</b>
+              <div class="up-chips"><span v-for="v in volChips(it)" :key="v" class="up-chip">{{ v }}</span></div>
+            </div>
+            <div class="up-task-total"><span class="md-muted">{{ t('upah.taskTotal') }}</span><strong>{{ it.total === null ? '—' : money(it.total) }}</strong></div>
           </header>
-          <p v-if="it.error" class="up-warn">{{ it.error }}</p>
-          <ul>
-            <li v-for="c in it.components" :key="c.code" :class="{ helper: !c.include_in_total }"><span>{{ c.name }}</span><span>{{ c.include_in_total ? money(c.value) : num(c.value) }}</span></li>
+          <p v-if="it.error" class="up-warn"><MdIcon name="alert" /> {{ it.error }}</p>
+          <div v-if="it.components.some((c) => !c.include_in_total)" class="up-basis">
+            <span class="up-basis-label">{{ t('upah.basisLabel') }}</span>
+            <span v-for="c in it.components.filter((c) => !c.include_in_total)" :key="c.code" class="up-basis-item">{{ c.name }} <b>{{ num(c.value) }}</b></span>
+          </div>
+          <ul class="up-lines">
+            <li v-for="c in it.components.filter((c) => c.include_in_total)" :key="c.code" :class="{ zero: !c.value }">
+              <i :style="{ background: color(c.name) }" /><span>{{ c.name }}</span><b>{{ money(c.value) }}</b>
+            </li>
           </ul>
-          <footer><span>{{ t('upah.taskTotal') }}</span><b>{{ it.total === null ? '—' : money(it.total) }}</b></footer>
         </article>
       </div>
       <template #footer><button type="button" class="md-btn" @click="detail = null">{{ t('upah.close') }}</button></template>
@@ -171,6 +193,10 @@ const dayBars = computed(() => {
   return list.map((b, i) => ({ ...b, label: i % step === 0 || i === list.length - 1 ? b.label : '' }))
 })
 
+const pct = (v, total) => (total ? `${Math.round((v / total) * 100)}%` : '')
+const dayNum = (k) => (k ? String(Number(k.slice(8, 10))) : '—')
+const monShort = (k) => (void locale.value, k ? new Date(`${k}T00:00:00`).toLocaleDateString(currentIntlLocale(), { month: 'short', year: 'numeric' }) : '')
+const volChips = (it) => { const s = inputText(it); return s ? s.split(' · ') : [] }
 function inputText(it) {
   // Volume dengan satuan dari server (600 Pohon · 552 Kg); data lama tanpa volumes memakai kode.
   if (Array.isArray(it.volumes) && it.volumes.length) {
@@ -207,13 +233,40 @@ onMounted(load)
 .up-empty { position: absolute; left: 20px; right: 20px; top: 52%; margin: 0; text-align: center; font-size: 13px; color: var(--text-muted); pointer-events: none; }
 .up-own { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 13px; color: var(--text-muted); border: 1px dashed var(--border); }
 .up-warn { color: var(--danger, #dc2626); font-size: 12.5px; }
-.up-detail { display: flex; flex-direction: column; gap: 10px; }
-.up-task { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.up-detail { display: flex; flex-direction: column; gap: 12px; }
+.up-sum { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; background: var(--surface-2, rgba(0,0,0,.02)); }
+.up-sum-head { display: flex; align-items: center; gap: 12px; }
+.up-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--brand); color: #fff; flex: none; }
+.up-sum-who { display: flex; flex-direction: column; font-size: 13px; margin-right: auto; }
+.up-sum-who b { font-size: 15px; }
+.up-sum-total { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; }
+.up-sum-total strong { font-size: 22px; letter-spacing: -.01em; }
+.up-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin: 12px 0 10px; background: var(--border); }
+.up-bar span { height: 100%; }
+.up-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 16px; font-size: 12.5px; }
+.up-legend li, .up-lines li { display: flex; align-items: center; gap: 8px; }
+.up-legend b { margin-left: auto; font-weight: 600; }
+.up-legend small { width: 34px; text-align: right; }
+.up-legend i, .up-lines i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.up-task { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
 .up-task.bad { border-color: var(--danger, #dc2626); }
-.up-task header { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; }
-.up-task ul { list-style: none; margin: 8px 0; padding: 0; font-size: 13px; }
-.up-task li { display: flex; justify-content: space-between; padding: 2px 0; }
-.up-task li.helper { color: var(--text-muted); }
-.up-task footer { display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 6px; font-size: 14px; }
+.up-task header { display: flex; align-items: center; gap: 12px; }
+.up-task-date { width: 48px; flex: none; display: flex; flex-direction: column; align-items: center; border-radius: 10px; padding: 4px 0; background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); line-height: 1.1; }
+.up-task-date b { font-size: 18px; }
+.up-task-date span { font-size: 10.5px; text-transform: uppercase; }
+.up-task-title { display: flex; flex-direction: column; gap: 4px; margin-right: auto; font-size: 14px; }
+.up-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.up-chip { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.up-task-total { display: flex; flex-direction: column; align-items: flex-end; font-size: 11.5px; }
+.up-task-total strong { font-size: 17px; }
+.up-basis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; padding: 7px 10px; border-radius: 8px; background: var(--surface-2, rgba(0,0,0,.03)); font-size: 12px; color: var(--text-muted); }
+.up-basis-label { font-weight: 600; text-transform: uppercase; font-size: 10.5px; letter-spacing: .04em; }
+.up-basis-item b { color: var(--text); font-weight: 600; }
+.up-lines { list-style: none; margin: 10px 0 0; padding: 0; font-size: 13px; }
+.up-lines li { padding: 4px 0; border-top: 1px dashed var(--border); }
+.up-lines li:first-child { border-top: 0; }
+.up-lines li b { margin-left: auto; font-weight: 600; }
+.up-lines li.zero { color: var(--text-muted); }
+@media (max-width: 640px) { .up-task header { flex-wrap: wrap; } }
 @media (max-width: 1100px) { .up-charts { grid-template-columns: 1fr; } }
 </style>

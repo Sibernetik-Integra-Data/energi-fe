@@ -25,6 +25,10 @@
     "detail": "Rincian",
     "detailAria": "Rincian upah {name}",
     "detailTitle": "Rincian upah {name}",
+    "detailTasks": "{n} tugas disetujui",
+    "detailErrors": "{n} gagal dihitung",
+    "detailTotal": "Total upah",
+    "basisLabel": "Dasar hitung",
     "taskTotal": "Upah tugas",
     "close": "Tutup",
     "kpi": {
