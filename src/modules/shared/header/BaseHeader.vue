@@ -13,13 +13,8 @@
       <!-- Contextual help: the SOP linked to this module in the CMS (Sidebar Item -> helpPage). -->
       <RouterLink v-if="pageSettings.helpPage" :to="`/bantuan/${pageSettings.helpPage.slug}`"
         class="header__button header__help" :title="helpTitle" :aria-label="helpTitle">?</RouterLink>
-      <!-- Notification button intentionally hidden until notifications are supported. -->
-      <!-- <button class="header__button" type="button" aria-label="Notifications">
-        <span class="header__button-icon">
-          <BaseIcon name="notifications" />
-        </span>
-        <span class="header__button-badge">{{ notifications }}</span>
-      </button> -->
+      <!-- Notifikasi milik pengguna (energi-be /api/notification), sama dengan aplikasi mobile. -->
+      <NotificationBell />
 
       <LanguageSwitch />
 
@@ -121,6 +116,7 @@ import LanguageSwitch from '../../../components/LanguageSwitch.vue'
 import { NAV_KEY_BY_PATH } from '../sidebar/navLabels'
 import { mobileNavOpen, toggleMobileNav } from '../sidebar/mobileNav'
 import AnnouncementBanner from '../announcement/AnnouncementBanner.vue'
+import NotificationBell from '../notification/NotificationBell.vue'
 import { pageSettingsFor } from '../modules/moduleAvailability'
 
 // Two root nodes now (header + banner): keep attributes from pages on <header>.

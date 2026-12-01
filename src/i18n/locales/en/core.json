@@ -104,5 +104,31 @@
     "listTitle": "Pages",
     "available": "{n} page available | {n} pages available",
     "manage": "Manage {label}"
+  },
+  "notification": {
+    "title": "Notifications",
+    "buttonUnread": "Notifications, {n} unread",
+    "readAll": "Mark all as read",
+    "unread": "Unread",
+    "loading": "Loading…",
+    "error": "Could not load notifications.",
+    "retry": "Try again",
+    "emptyTitle": "No notifications yet",
+    "emptyBody": "Tasks accepted or rejected by workers, incoming reports and requests for extra days will appear here.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "job": "Work",
+    "until": "until {date}",
+    "kind": {
+      "labor_assigned": "New task for you",
+      "labor_accepted": "Task accepted by worker",
+      "labor_rejected": "Task rejected by worker",
+      "labor_reported": "Report awaiting review",
+      "report_approved": "Report approved",
+      "report_returned": "Report returned",
+      "extension_requested": "Request for extra days",
+      "extension_decided": "Extra-days request decided",
+      "other": "Notice"
+    }
   }
 }

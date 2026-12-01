@@ -104,5 +104,31 @@
     "listTitle": "Daftar halaman",
     "available": "{n} halaman tersedia",
     "manage": "Kelola {label}"
+  },
+  "notification": {
+    "title": "Notifikasi",
+    "buttonUnread": "Notifikasi, {n} belum dibaca",
+    "readAll": "Tandai semua dibaca",
+    "unread": "Belum dibaca",
+    "loading": "Memuat…",
+    "error": "Gagal memuat notifikasi.",
+    "retry": "Coba lagi",
+    "emptyTitle": "Belum ada notifikasi",
+    "emptyBody": "Tugas yang diterima atau ditolak pekerja, laporan yang masuk, dan pengajuan tambah hari akan muncul di sini.",
+    "today": "Hari ini",
+    "yesterday": "Kemarin",
+    "job": "Pekerjaan",
+    "until": "sampai {date}",
+    "kind": {
+      "labor_assigned": "Tugas baru untuk Anda",
+      "labor_accepted": "Tugas diterima pekerja",
+      "labor_rejected": "Tugas ditolak pekerja",
+      "labor_reported": "Laporan menunggu diperiksa",
+      "report_approved": "Laporan disetujui",
+      "report_returned": "Laporan dikembalikan",
+      "extension_requested": "Pengajuan tambah hari",
+      "extension_decided": "Pengajuan tambah hari diputuskan",
+      "other": "Pemberitahuan"
+    }
   }
 }
