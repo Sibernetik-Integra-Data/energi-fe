@@ -78,7 +78,8 @@
       "kebutuhan": "Requirements & Units",
       "upah": "Wages",
       "lainnya": "Other"
-    }
+    },
+    "notificationType": "Notification Types"
   },
   "announcement": {
     "region": "Announcements",

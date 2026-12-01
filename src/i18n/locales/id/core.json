@@ -78,7 +78,8 @@
       "kebutuhan": "Kebutuhan & Satuan",
       "upah": "Upah",
       "lainnya": "Lainnya"
-    }
+    },
+    "notificationType": "Jenis Notifikasi"
   },
   "announcement": {
     "region": "Pengumuman",

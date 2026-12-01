@@ -31,7 +31,7 @@
             <span class="nb__dot-icon"><BaseIcon :name="iconOf(n.kind)" :size="18" /></span>
             <span class="nb__text">
               <span class="nb__row">
-                <strong>{{ kindTitle(n.kind) }}</strong>
+                <strong>{{ kindTitle(n) }}</strong>
                 <time :datetime="n.created_at">{{ clock(n.created_at) }}</time>
               </span>
               <span class="nb__detail">{{ detail(n) }}</span>
@@ -74,7 +74,9 @@ const btnLabel = computed(() => unreadCount.value > 0
   ? t('notification.buttonUnread', { n: unreadCount.value })
   : t('notification.title'))
 
-const kindTitle = (k) => t(`notification.kind.${KINDS.includes(k) ? k : 'other'}`)
+// Judul dari Data Master Jenis Notifikasi bila ada; teks bawaan sebagai cadangan.
+const kindTitle = (n) => (locale.value === 'en' ? n.title_en : n.title_id) ||
+  t(`notification.kind.${KINDS.includes(n.kind) ? n.kind : 'other'}`)
 const tone = (k) => ({
   labor_assigned: 'orange', labor_accepted: 'green', report_approved: 'green', labor_reported: 'blue',
   labor_rejected: 'red', report_returned: 'red', extension_requested: 'purple', extension_decided: 'purple'

@@ -824,5 +824,55 @@
       "updated": "User profile updated.",
       "updateFailed": "Failed to update user profile."
     }
+  },
+  "notificationType": {
+    "title": "Notification Types",
+    "description": "Title, description and on/off status of each notification the app sends. Title changes show at once on the web and in the mobile app.",
+    "fixedNote": "The list follows the events the system records, so types cannot be added or removed here. Ask the development team for a new type. Inactive types are no longer sent; notifications already sent stay.",
+    "entity": "notification types",
+    "empty": "No notification types yet.",
+    "tableAria": "Notification types table",
+    "searchPlaceholder": "Search title, code or recipient",
+    "searchAria": "Search notification types",
+    "all": "All",
+    "active": "Active",
+    "inactive": "Inactive",
+    "showAll": "Show all",
+    "pctOfData": "{n}% of all types",
+    "byDefault": "system default",
+    "kpi": {
+      "total": "Notification types",
+      "totalSub": "recorded automatically by the system",
+      "active": "Active",
+      "inactive": "Inactive",
+      "inactiveSub": "not sent to recipients"
+    },
+    "col": {
+      "name": "Type",
+      "code": "Code",
+      "recipients": "Recipients",
+      "description": "Description",
+      "status": "Status",
+      "updatedAt": "Changed",
+      "titleId": "Title (Indonesian)",
+      "titleEn": "Title (English)"
+    },
+    "toggleAria": "Turn {name} on or off",
+    "editAria": "Edit {name}",
+    "toastOn": "{name} turned on",
+    "toastOff": "{name} turned off",
+    "toastUpdated": "Notification type updated",
+    "loadFailed": "Could not load notification types.",
+    "saveFailed": "Could not save the changes.",
+    "formEdit": "Edit {name}",
+    "formSubtitle": "Change the title and status. Code and recipients are set by the system.",
+    "codeHint": "Fixed code used by the system.",
+    "recipientsHint": "Recipients are set by the system and cannot be changed yet.",
+    "descHint": "Optional, for admin notes.",
+    "activeHint": "Inactive = this event is not sent as a notification.",
+    "titleRequired": "Title is required.",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "saveChanges": "Save changes"
   }
 }

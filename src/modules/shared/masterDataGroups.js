@@ -10,7 +10,7 @@ export const MASTER_DATA_GROUPS = [
   {
     key: 'md-pekerjaan',
     labelKey: 'nav.mdGroup.pekerjaan',
-    paths: ['/master-data/group-of-work', '/master-data/aktifitas-kebun', '/master-data/sensus-progress-status', '/master-data/type-of-accept']
+    paths: ['/master-data/group-of-work', '/master-data/aktifitas-kebun', '/master-data/sensus-progress-status', '/master-data/type-of-accept', '/master-data/notification-type']
   },
   {
     key: 'md-tenaga',

@@ -824,5 +824,55 @@
       "updated": "Profil pengguna berhasil diperbarui.",
       "updateFailed": "Gagal memperbarui profil pengguna."
     }
+  },
+  "notificationType": {
+    "title": "Jenis Notifikasi",
+    "description": "Judul, keterangan, dan aktif/nonaktif tiap jenis notifikasi yang dikirim aplikasi. Perubahan judul langsung terlihat di web dan aplikasi mobile.",
+    "fixedNote": "Daftar jenis mengikuti kejadian yang dicatat sistem, jadi tidak bisa ditambah atau dihapus dari sini. Jenis baru diajukan ke tim pengembang. Jenis nonaktif tidak dikirim lagi; notifikasi yang sudah terkirim tetap ada.",
+    "entity": "jenis notifikasi",
+    "empty": "Belum ada jenis notifikasi.",
+    "tableAria": "Tabel jenis notifikasi",
+    "searchPlaceholder": "Cari judul, kode, atau penerima",
+    "searchAria": "Cari jenis notifikasi",
+    "all": "Semua",
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "showAll": "Tampilkan semua",
+    "pctOfData": "{n}% dari semua jenis",
+    "byDefault": "bawaan sistem",
+    "kpi": {
+      "total": "Jenis notifikasi",
+      "totalSub": "dicatat otomatis oleh sistem",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "inactiveSub": "tidak dikirim ke penerima"
+    },
+    "col": {
+      "name": "Jenis",
+      "code": "Kode",
+      "recipients": "Penerima",
+      "description": "Keterangan",
+      "status": "Status",
+      "updatedAt": "Diubah",
+      "titleId": "Judul (Indonesia)",
+      "titleEn": "Judul (Inggris)"
+    },
+    "toggleAria": "Aktifkan atau nonaktifkan {name}",
+    "editAria": "Ubah {name}",
+    "toastOn": "{name} diaktifkan",
+    "toastOff": "{name} dinonaktifkan",
+    "toastUpdated": "Jenis notifikasi diperbarui",
+    "loadFailed": "Gagal memuat jenis notifikasi.",
+    "saveFailed": "Gagal menyimpan perubahan.",
+    "formEdit": "Ubah {name}",
+    "formSubtitle": "Ubah judul dan status. Kode dan penerima ditentukan sistem.",
+    "codeHint": "Kode tetap, dipakai sistem.",
+    "recipientsHint": "Penerima ditentukan sistem dan belum bisa diubah.",
+    "descHint": "Opsional, untuk catatan admin.",
+    "activeHint": "Nonaktif = kejadian ini tidak dikirim sebagai notifikasi.",
+    "titleRequired": "Judul wajib diisi.",
+    "cancel": "Batal",
+    "saving": "Menyimpan…",
+    "saveChanges": "Simpan perubahan"
   }
 }

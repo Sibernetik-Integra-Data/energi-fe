@@ -12,6 +12,7 @@ export const MASTER_DATA_PAGES = [
       { label: 'Status Progres Sensus', icon: 'database', to: '/master-data/sensus-progress-status', order: 70 },
       { label: 'Tujuan', icon: 'location-pin', to: '/master-data/destination', order: 80 },
       { label: 'Status Penugasan', icon: 'calendar', to: '/master-data/type-of-accept', order: 90 },
+      { label: 'Jenis Notifikasi', icon: 'notifications', to: '/master-data/notification-type', order: 95 },
       { label: 'Jenis Komponen', icon: 'database', to: '/master-data/type-of-component', order: 100 },
       { label: 'Jenis Kebutuhan', icon: 'calendar', to: '/master-data/type-of-need', order: 110 },
       { label: 'Satuan', icon: 'database', to: '/master-data/type-of-unit', order: 120 },

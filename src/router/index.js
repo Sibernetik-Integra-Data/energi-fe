@@ -24,6 +24,7 @@ import WageFormulaModule from '../modules/masterdata/wage-formula'
 import UpahModule from '../modules/upah'
 import MasterDataModule from '../modules/masterdata'
 import TypeOfAcceptModule from '../modules/masterdata/type-of-accept'
+import NotificationTypeModule from '../modules/masterdata/notification-type'
 import TypeOfComponentModule from '../modules/masterdata/type-of-component'
 import TypeOfNeedModule from '../modules/masterdata/type-of-need'
 import TypeOfUnitModule from '../modules/masterdata/type-of-unit'
@@ -145,6 +146,12 @@ const routes = [
       : { requiresAuth: true }
   })),
   ...TypeOfAcceptModule.routes.map(route => ({
+    ...route,
+    meta: route.meta
+      ? { ...route.meta, requiresAuth: true }
+      : { requiresAuth: true }
+  })),
+  ...NotificationTypeModule.routes.map(route => ({
     ...route,
     meta: route.meta
       ? { ...route.meta, requiresAuth: true }

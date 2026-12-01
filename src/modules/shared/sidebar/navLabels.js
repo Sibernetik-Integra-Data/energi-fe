@@ -23,6 +23,7 @@ export const NAV_KEY_BY_PATH = {
   '/master-data/sensus-progress-status': 'nav.sensusProgressStatus',
   '/master-data/destination': 'nav.destination',
   '/master-data/type-of-accept': 'nav.typeOfAccept',
+  '/master-data/notification-type': 'nav.notificationType',
   '/master-data/type-of-component': 'nav.typeOfComponent',
   '/master-data/type-of-need': 'nav.typeOfNeed',
   '/master-data/type-of-unit': 'nav.typeOfUnit',
