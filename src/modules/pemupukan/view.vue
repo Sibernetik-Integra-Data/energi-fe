@@ -51,7 +51,8 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
+import { openPlanFromQuery } from "../shared/notification/model";
 import { useI18n } from "vue-i18n";
 import BaseHeader from "../shared/header";
 import BaseSidebar from "../shared/sidebar";
@@ -113,7 +114,13 @@ async function loadList() {
     }
 }
 
-onMounted(loadList);
+const route = useRoute();
+// Dari lonceng notifikasi: ?planId= membuka detail laporan rencana itu.
+onMounted(() => {
+    loadList();
+    openPlanFromQuery(route, router, handleViewDetail);
+});
+watch(() => route.query.planId, (v) => { if (v) openPlanFromQuery(route, router, handleViewDetail); });
 
 watch(pageSize, () => {
     if (currentPage.value !== 1) {

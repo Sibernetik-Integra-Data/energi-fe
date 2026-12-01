@@ -10,7 +10,29 @@ const GROUP_PATH = { 1: '/pembersihan', 2: '/panen', 3: '/pemupukan' }
 /** Halaman yang paling relevan untuk satu notifikasi. */
 export function targetPath(n) {
   if (n.kind === 'extension_requested' || n.kind === 'extension_decided') return '/planning'
-  return GROUP_PATH[Number(n.group_of_work)] || '/planning'
+  const path = GROUP_PATH[Number(n.group_of_work)]
+  if (!path) return '/planning'
+  // planId → halaman membuka detail laporan rencana itu (lihat openPlanFromQuery).
+  return n.plan_id ? { path, query: { planId: String(n.plan_id) } } : path
+}
+
+/**
+ * Dipakai halaman Pembersihan/Panen/Pemupukan: bila URL membawa ?planId=, cari sensus
+ * rencana itu lalu panggil open({ id, detailId }) dan bersihkan query-nya.
+ */
+export async function openPlanFromQuery(route, router, open) {
+  const planId = Number(route.query.planId)
+  if (!Number.isInteger(planId) || planId <= 0) return
+  const query = { ...route.query }
+  delete query.planId
+  router.replace({ path: route.path, query }).catch(() => {})
+  try {
+    const resp = await signedApiFetch(`/planning/${planId}`, { method: 'GET' })
+    const p = resp?.data
+    if (p?.id_sensus) await open({ id: p.id_sensus, detailId: p.sensus_detail_id || null, labors: [], blocks: [] })
+  } catch {
+    // Rencana sudah tidak ada / tidak boleh dibaca: biarkan daftar biasa tampil.
+  }
 }
 
 export async function refreshUnread() {
