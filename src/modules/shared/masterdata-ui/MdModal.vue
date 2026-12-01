@@ -61,7 +61,7 @@ watch(() => props.open, async (v) => {
     lastFocus = document.activeElement
     await nextTick()
     const el = boxEl()
-    const first = el?.querySelector('[autofocus], input, textarea, .md-dd__btn') || focusables()[0]
+    const first = el?.querySelector('[autofocus], input:not([readonly]):not([disabled]), textarea:not([readonly]), .md-dd__btn') || focusables()[0]
     first?.focus()
   } else if (lastFocus && typeof lastFocus.focus === 'function') {
     lastFocus.focus()

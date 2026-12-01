@@ -2,8 +2,13 @@
   <div ref="rootRef" class="nb" :class="{ 'is-open': open }">
     <button type="button" class="nb__btn" :aria-label="btnLabel" :title="btnLabel"
       aria-haspopup="dialog" :aria-expanded="open" @click="toggle">
-      <span class="nb__icon"><BaseIcon name="notifications" /></span>
-      <span v-if="unreadCount > 0" class="nb__badge" aria-hidden="true">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+      <span class="nb__icon" :class="{ 'is-ringing': ringing }" @animationend="ringing = false">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" />
+        </svg>
+      </span>
+      <span v-if="unreadCount > 0" :key="unreadCount" class="nb__badge" aria-hidden="true">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
     </button>
 
     <div v-if="open" class="nb__panel" role="dialog" :aria-label="t('notification.title')" @keydown.esc.stop="close">
@@ -48,7 +53,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseIcon from '../icon'
@@ -62,6 +67,9 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const rootRef = ref(null)
 const open = ref(false)
+// Lonceng berdering sekali tiap kali jumlah belum dibaca bertambah.
+const ringing = ref(false)
+watch(unreadCount, (n, prev) => { if (n > (prev || 0)) ringing.value = true })
 const items = ref([])
 const next = ref(null)
 const loading = ref(false)
@@ -197,11 +205,29 @@ onBeforeUnmount(() => {
   background: var(--surface); display: inline-grid; place-items: center; color: var(--text-muted); cursor: pointer;
 }
 .nb__btn:hover, .nb.is-open .nb__btn, .nb__btn:focus-visible { color: var(--brand); border-color: var(--brand); outline: none; }
-.nb__icon { width: 17px; height: 17px; display: inline-grid; place-items: center; }
+.nb__icon { width: 19px; height: 19px; display: inline-grid; place-items: center; transform-origin: 50% 2px; }
+.nb__btn { transition: color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+.nb__btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb, var(--brand) 18%, transparent); }
+.nb__btn:active { transform: translateY(0) scale(0.95); }
+.nb__btn:hover .nb__icon, .nb__icon.is-ringing { animation: nb-ring 900ms cubic-bezier(.36, .07, .19, .97); }
+@keyframes nb-ring {
+  0% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); }
+  45% { transform: rotate(10deg); } 60% { transform: rotate(-7deg); } 75% { transform: rotate(4deg); } 100% { transform: rotate(0); }
+}
+@keyframes nb-pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+@keyframes nb-pulse { 0% { transform: scale(1); opacity: .55; } 80%, 100% { transform: scale(1.9); opacity: 0; } }
 .nb__badge {
   position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
   background: #b91c1c; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
   box-shadow: 0 0 0 2px var(--surface);
+  animation: nb-pop 420ms cubic-bezier(.34, 1.56, .64, 1);
+}
+.nb__badge::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; background: #b91c1c;
+  animation: nb-pulse 2s ease-out infinite; z-index: -1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb__btn, .nb__btn:hover .nb__icon, .nb__icon.is-ringing, .nb__badge, .nb__badge::after { animation: none; transition: none; }
 }
 .nb__panel {
   position: absolute; top: calc(100% + 10px); right: -8px; width: min(380px, calc(100vw - 24px));

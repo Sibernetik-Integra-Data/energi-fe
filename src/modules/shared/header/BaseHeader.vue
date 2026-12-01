@@ -12,7 +12,13 @@
     <div class="header__actions">
       <!-- Contextual help: the SOP linked to this module in the CMS (Sidebar Item -> helpPage). -->
       <RouterLink v-if="pageSettings.helpPage" :to="`/bantuan/${pageSettings.helpPage.slug}`"
-        class="header__button header__help" :title="helpTitle" :aria-label="helpTitle">?</RouterLink>
+        class="header__button header__help" :title="helpTitle" :aria-label="helpTitle">
+        <svg class="header__help-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <g class="header__help-mark"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></g>
+        </svg>
+      </RouterLink>
       <!-- Notifikasi milik pengguna (energi-be /api/notification), sama dengan aplikasi mobile. -->
       <NotificationBell />
 
@@ -291,10 +297,21 @@ onBeforeUnmount(() => {
 }
 
 .header__help {
-  font-size: 16px;
-  font-weight: 800;
   text-decoration: none;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition: color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.header__help-mark { transform-box: view-box; transform-origin: 12px 12px; }
+.header__help:hover { transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb, var(--brand) 18%, transparent); }
+.header__help:active { transform: translateY(0) scale(0.95); }
+.header__help:hover .header__help-icon { animation: help-bob 700ms cubic-bezier(.34, 1.56, .64, 1); }
+.header__help:hover .header__help-mark { animation: help-tilt 700ms ease-in-out; }
+
+@keyframes help-bob { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes help-tilt { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-18deg); } 65% { transform: rotate(10deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .header__help, .header__help:hover .header__help-icon, .header__help:hover .header__help-mark { animation: none; transition: none; }
 }
 
 .header__help:hover,
