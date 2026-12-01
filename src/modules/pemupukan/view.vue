@@ -118,9 +118,9 @@ const route = useRoute();
 // Dari lonceng notifikasi: ?planId= membuka detail laporan rencana itu.
 onMounted(() => {
     loadList();
-    openPlanFromQuery(route, router, handleViewDetail);
+    openPlanFromQuery(route, router, handleViewDetail, props.controller.fetchList);
 });
-watch(() => route.query.planId, (v) => { if (v) openPlanFromQuery(route, router, handleViewDetail); });
+watch(() => route.query.planId, (v) => { if (v) openPlanFromQuery(route, router, handleViewDetail, props.controller.fetchList); });
 
 watch(pageSize, () => {
     if (currentPage.value !== 1) {

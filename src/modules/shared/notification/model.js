@@ -18,9 +18,10 @@ export function targetPath(n) {
 
 /**
  * Dipakai halaman Pembersihan/Panen/Pemupukan: bila URL membawa ?planId=, cari sensus
- * rencana itu lalu panggil open({ id, detailId }) dan bersihkan query-nya.
+ * rencana itu lewat fetchList (id_sensus kode teks; /sensus/:id butuh id angka dari daftar),
+ * lalu panggil open(item) dan bersihkan query-nya.
  */
-export async function openPlanFromQuery(route, router, open) {
+export async function openPlanFromQuery(route, router, open, fetchList) {
   const planId = Number(route.query.planId)
   if (!Number.isInteger(planId) || planId <= 0) return
   const query = { ...route.query }
@@ -29,7 +30,12 @@ export async function openPlanFromQuery(route, router, open) {
   try {
     const resp = await signedApiFetch(`/planning/${planId}`, { method: 'GET' })
     const p = resp?.data
-    if (p?.id_sensus) await open({ id: p.id_sensus, detailId: p.sensus_detail_id || null, labors: [], blocks: [] })
+    if (!p?.id_sensus) return
+    const { items = [] } = await fetchList({ search: p.id_sensus, page: 1, limit: 50 })
+    const detailId = Number(p.sensus_detail_id) || null
+    const item = items.find((i) => i.sensusId === p.id_sensus && (!detailId || Number(i.detailId) === detailId))
+      || items.find((i) => i.sensusId === p.id_sensus)
+    if (item) await open(item)
   } catch {
     // Rencana sudah tidak ada / tidak boleh dibaca: biarkan daftar biasa tampil.
   }
