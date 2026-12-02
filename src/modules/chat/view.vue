@@ -3,9 +3,10 @@
     <BaseSidebar :items="navigation" :user="user" />
     <div class="flex-1 min-w-0 flex flex-col overflow-hidden">
       <BaseHeader :eyebrow="t('chat.eyebrow')" :title="t('nav.chat')" :notifications="0" :user="user" :on-logout="logoutFromKeycloak" />
-      <main class="chat-page" :class="{ 'has-room': activeId, 'has-ctx': activeId && showCtx }">
+      <main class="chat-page" :class="{ 'has-room': activeId || modMode, 'has-ctx': activeId && showCtx }">
         <ChatList class="chat-page__list" :active-id="activeId" @select="select" @new="newOpen = true" />
-        <ChatRoom v-if="activeId" :key="activeId" class="chat-page__room" :conversation-id="activeId" show-back
+        <ChatModeration v-if="modMode" class="chat-page__room" show-back @back="router.push('/chat')" />
+        <ChatRoom v-else-if="activeId" :key="activeId" class="chat-page__room" :conversation-id="activeId" show-back
           @back="router.push('/chat')" @loaded="(d) => (detail = d)" @messages="(m) => (messages = m)">
           <template #actions>
             <button type="button" class="chat-page__icon" :aria-pressed="showCtx" :aria-label="t('chat.toggleInfo')"
@@ -39,6 +40,8 @@ import ChatList from './components/ChatList.vue'
 import ChatRoom from './components/ChatRoom.vue'
 import ChatContext from './components/ChatContext.vue'
 import NewChatDialog from './components/NewChatDialog.vue'
+import ChatModeration from './components/ChatModeration.vue'
+import { canModerate } from './roles'
 import { startChat } from './store'
 
 const { t } = useI18n()
@@ -50,6 +53,10 @@ const activeId = computed(() => {
   const id = Number(route.params.id)
   return Number.isInteger(id) && id > 0 ? id : null
 })
+
+// Halaman moderasi hanya untuk Owner/Admin; peran lain dialihkan ke daftar.
+const modMode = computed(() => route.name === 'ChatModeration' && canModerate())
+watch(() => route.name, (n) => { if (n === 'ChatModeration' && !canModerate()) router.replace('/chat') }, { immediate: true })
 
 const CTX_KEY = 'energi.chat.showContext'
 // Panel info bawaan: tampil di layar lebar (>=1280px), bisa diubah dan diingat.

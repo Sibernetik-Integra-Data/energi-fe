@@ -125,12 +125,28 @@
       "photos": "Foto",
       "noPhotos": "Belum ada foto.",
       "moderation": "Moderasi (Admin)",
-      "noReports": "Tidak ada laporan pesan.",
+      "noReports": "Tidak ada laporan untuk percakapan ini.",
       "reportedBy": "dilaporkan {name}",
       "reason": "Alasan",
       "dismiss": "Abaikan",
       "deleteReported": "Hapus pesan",
       "worker": "Pekerja"
+    },
+    "mod": {
+      "title": "Moderasi",
+      "subtitle": "Laporan pesan dari pengguna",
+      "status": "Status laporan",
+      "st": {
+        "open": "Terbuka",
+        "actioned": "Ditindak",
+        "dismissed": "Diabaikan"
+      },
+      "emptyOpen": "Tidak ada laporan pesan yang menunggu.",
+      "empty": "Belum ada laporan.",
+      "openConversation": "Buka percakapan",
+      "deletedToast": "Pesan dihapus dan laporan ditutup",
+      "dismissedToast": "Laporan diabaikan",
+      "openAll": "Semua laporan pesan"
     }
   }
 }

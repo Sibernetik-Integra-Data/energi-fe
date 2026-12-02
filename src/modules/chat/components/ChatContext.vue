@@ -90,6 +90,7 @@
       <h3>{{ t('chat.ctx.moderation') }}</h3>
       <p v-if="reportsLoading" class="cx__muted">{{ t('chat.loading') }}</p>
       <p v-else-if="!reports.length" class="cx__muted">{{ t('chat.ctx.noReports') }}</p>
+      <RouterLink to="/chat/moderasi" class="cx__btn">🛡️ {{ t('chat.mod.openAll') }}</RouterLink>
       <div v-for="r in reports" :key="r.id" class="cx__report">
         <div class="cx__report-head">
           <strong>{{ r.message.sender?.name || '—' }}</strong>
@@ -235,7 +236,7 @@ const reportsLoading = ref(false)
 async function loadReports() {
   if (!moderator) return
   reportsLoading.value = true
-  try { reports.value = await api.listReports('open') } catch { reports.value = [] } finally { reportsLoading.value = false }
+  try { reports.value = (await api.listReports('open')).filter((r) => r.message?.conversation_id === props.detail?.id) } catch { reports.value = [] } finally { reportsLoading.value = false }
 }
 async function handle(r, status, del = false) {
   busyId.value = `r${r.id}`

@@ -125,12 +125,28 @@
       "photos": "Photos",
       "noPhotos": "No photos yet.",
       "moderation": "Moderation (Admin)",
-      "noReports": "No reported messages.",
+      "noReports": "No reports for this conversation.",
       "reportedBy": "reported by {name}",
       "reason": "Reason",
       "dismiss": "Dismiss",
       "deleteReported": "Delete message",
       "worker": "Worker"
+    },
+    "mod": {
+      "title": "Moderation",
+      "subtitle": "Messages reported by users",
+      "status": "Report status",
+      "st": {
+        "open": "Open",
+        "actioned": "Actioned",
+        "dismissed": "Dismissed"
+      },
+      "emptyOpen": "No reported messages waiting.",
+      "empty": "No reports yet.",
+      "openConversation": "Open conversation",
+      "deletedToast": "Message deleted and report closed",
+      "dismissedToast": "Report dismissed",
+      "openAll": "All reported messages"
     }
   }
 }

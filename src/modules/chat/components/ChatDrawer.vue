@@ -20,7 +20,7 @@
             <button type="button" class="cdw__icon" :aria-label="t('chat.closePanel')" :title="t('chat.closePanel')"
               @click="closeDrawer">✕</button>
           </header>
-          <ChatList class="cdw__list" :active-id="null" @select="(id) => (drawer.conversationId = id)" @new="newOpen = true" />
+          <ChatList class="cdw__list" :active-id="null" hide-moderation @select="(id) => (drawer.conversationId = id)" @new="newOpen = true" />
         </template>
       </aside>
     </Transition>

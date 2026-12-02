@@ -4,6 +4,7 @@ import ChatView from './view.vue'
 export default {
   routes: [
     { path: '/chat', name: 'Chat', component: ChatView },
+    { path: '/chat/moderasi', name: 'ChatModeration', component: ChatView },
     { path: '/chat/:id', name: 'ChatRoom', component: ChatView }
   ]
 }

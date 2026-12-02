@@ -10,6 +10,8 @@
       <button type="button" class="cl__new" :aria-label="t('chat.new.title')" :title="t('chat.new.title')" @click="emit('new')">＋</button>
     </div>
 
+    <RouterLink v-if="moderator && !hideModeration" to="/chat/moderasi" class="cl__mod">🛡️ {{ t('chat.mod.title') }}</RouterLink>
+
     <div class="cl__items">
       <p v-if="chat.loading && !chat.loaded" class="cl__state">{{ t('chat.loading') }}</p>
       <div v-else-if="chat.error && !chat.conversations.length" class="cl__state">
@@ -46,8 +48,14 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { chat, refreshConversations } from '../store'
 import { listTime, initialsOf } from '../format'
+import { canModerate } from '../roles'
 
-defineProps({ activeId: { type: Number, default: null } })
+defineProps({
+  activeId: { type: Number, default: null },
+  // Panel samping: moderasi dibuka di layar penuh saja.
+  hideModeration: { type: Boolean, default: false }
+})
+const moderator = canModerate()
 const emit = defineEmits(['select', 'new'])
 const { t } = useI18n()
 
@@ -84,6 +92,9 @@ function preview(c) {
 .cl__new { flex: none; width: 38px; height: 38px; border-radius: 10px; border: 0; background: var(--brand-strong); color: var(--on-brand-strong); font-size: 18px; font-weight: 700; cursor: pointer; }
 .cl__new:focus-visible { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 2px; }
 .cl__search input { flex: 1; min-width: 0; width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 12px; font: inherit; font-size: 13.5px; }
+.cl__mod { display: block; margin: 0 12px 10px; padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--border); color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; }
+.cl__mod:hover, .cl__mod.router-link-active { border-color: var(--brand); color: var(--brand-strong); }
+.cl__mod:focus-visible { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 2px; }
 .cl__items { flex: 1; overflow: auto; padding: 0 8px 16px; }
 .cl__state { padding: 24px 12px; text-align: center; color: var(--text-muted); font-size: 13.5px; }
 .cl__link { border: 0; background: none; color: var(--brand-strong); font-weight: 700; cursor: pointer; }
