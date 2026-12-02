@@ -117,6 +117,7 @@ import { initialsOf } from '../format'
 import { targetPath } from '../../shared/notification/model'
 import { currentIntlLocale } from '../../../i18n'
 import ChatMedia from './ChatMedia.vue'
+import { planStatus } from '../../planning/planData'
 import { useToast } from '../../../utils/toast'
 
 const props = defineProps({
@@ -165,7 +166,12 @@ const blockNames = computed(() => (plan.value?.sensus_detail?.blocks || plan.val
 const fmt = (d) => (d ? new Date(d).toLocaleDateString(currentIntlLocale(), { day: 'numeric', month: 'short' }) : '')
 const period = computed(() => [fmt(plan.value?.start_date), fmt(plan.value?.end_date)].filter(Boolean).join(' – ') || '—')
 const statusText = computed(() => {
-  const s = plan.value?.status
+  const p = plan.value
+  if (!p) return '—'
+  // Sama dengan halaman Perencanaan: status diturunkan dari status + tanggal.
+  const day = (v) => (v ? new Date(v).toLocaleDateString('sv-SE') : '')
+  const s = planStatus({ status: p.status, startDate: day(p.start_date), endDate: day(p.end_date),
+    actualStartDate: day(p.actual_start_date), actualEndDate: day(p.actual_end_date) })
   return s && te(`planning.status.${s}`) ? t(`planning.status.${s}`) : (s || '—')
 })
 const approved = computed(() => labors.value.filter((l) => Number(l.is_accept) === STATUS_APPROVED).length)
