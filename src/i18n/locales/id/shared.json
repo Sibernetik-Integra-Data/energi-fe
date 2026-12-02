@@ -70,6 +70,7 @@
       "colStatus": "Status",
       "colAction": "Aksi",
       "view": "Lihat",
+      "viewAria": "Lihat detail {name} sensus {id}",
       "noData": "Tidak ada data ditemukan."
     },
     "imageLoading": "Memuat gambar…",

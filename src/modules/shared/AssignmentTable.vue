@@ -1,26 +1,47 @@
 <template>
-  <div class="bg-(--surface) border border-(--border) rounded-xl overflow-x-auto shadow-sm">
-    <table class="w-full min-w-[780px] border-collapse">
+  <div class="st-wrap">
+    <table class="st" style="min-width: 900px">
       <thead>
-        <tr class="border-b border-(--border) bg-(--surface-muted)">
-          <th v-for="heading in headings" :key="heading" class="text-left text-[10px] font-bold text-(--text-muted) py-3 px-4 uppercase tracking-wider whitespace-nowrap">
-            {{ heading }}
-          </th>
+        <tr>
+          <th v-for="h in headings" :key="h.key" :class="{ 'st-col-action': h.key === 'colAction', 'st-num': h.key === 'colWorkers' }">{{ h.label }}</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="item in items" :key="`${item.id}-${item.detailId || 'none'}`" class="border-b border-(--border) last:border-b-0 hover:bg-(--surface-muted) transition-colors">
-          <td class="py-3 px-4 text-sm text-(--text)">{{ item.jobType || '—' }}</td>
-          <td class="py-3 px-4 text-sm font-semibold text-(--text) whitespace-nowrap">{{ item.sensusId || '—' }}</td>
-          <td class="py-3 px-4 text-sm text-(--text)">{{ item.groupOfWork || taskType || '—' }}</td>
-          <td class="py-3 px-4 text-sm text-(--text)">{{ item.blocks?.length || 0 }}</td>
-          <td class="py-3 px-4 text-sm text-(--text) whitespace-nowrap">{{ item.startDateFormatted || item.sensusDateFormatted || '—' }}</td>
-          <td class="py-3 px-4 text-sm text-(--text) whitespace-nowrap">{{ item.labors?.length || 0 }}</td>
-          <td class="py-3 px-4"><span :class="statusClass(item.status)" class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap">{{ statusLabel(item.status) }}</span></td>
-          <td class="py-3 px-4"><button type="button" class="text-sm py-1.5 px-4 rounded-full border border-(--border) bg-transparent text-(--text) hover:bg-(--surface-muted) transition-colors cursor-pointer" @click="$emit('view-detail', item)">{{ t('shared.assignment.view') }}</button></td>
+        <tr
+          v-for="item in items" :key="`${item.id}-${item.detailId || 'none'}`"
+          class="st-row" tabindex="0"
+          @click="$emit('view-detail', item)" @keydown.enter.self="$emit('view-detail', item)"
+        >
+          <td><span class="st-job" :class="`st-job--${jobTone(groupName(item) + ' ' + (item.jobType || ''))}`">{{ item.jobType || '—' }}</span></td>
+          <td><span class="st-id">{{ item.sensusId || '—' }}</span></td>
+          <td class="st-muted-cell">{{ groupName(item) || '—' }}</td>
+          <td>
+            <div class="st-chips">
+              <span v-for="(b, idx) in (item.blocks || []).slice(0, 3)" :key="idx" class="st-block">{{ b }}</span>
+              <span v-if="(item.blocks || []).length > 3" class="st-block st-block--more" :title="item.blocks.slice(3).join(', ')">+{{ item.blocks.length - 3 }}</span>
+              <span v-if="!(item.blocks || []).length" class="st-muted">—</span>
+            </div>
+          </td>
+          <td class="whitespace-nowrap"><span class="st-date">{{ item.startDateFormatted || item.sensusDateFormatted || '—' }}</span></td>
+          <td class="st-num">
+            <span class="st-count" :class="{ 'is-zero': !(item.labors?.length) }">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+              {{ item.labors?.length || 0 }}
+            </span>
+          </td>
+          <td><span class="st-status" :class="`st-status--${statusTone(item.status)}`">{{ statusLabel(item.status) }}</span></td>
+          <td class="st-col-action">
+            <div class="st-actions">
+              <button type="button" class="st-icon-btn" :title="t('shared.assignment.view')"
+                :aria-label="t('shared.assignment.viewAria', { name: item.jobType || '', id: item.sensusId || '' })"
+                @click.stop="$emit('view-detail', item)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></svg>
+              </button>
+            </div>
+          </td>
         </tr>
         <tr v-if="items.length === 0">
-          <td colspan="8" class="py-10 text-center text-xs text-(--text-muted)">{{ t('shared.assignment.noData') }}</td>
+          <td colspan="8"><div class="st-empty"><strong>{{ t('shared.assignment.noData') }}</strong></div></td>
         </tr>
       </tbody>
     </table>
@@ -30,6 +51,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import './dataTable.css'
+import { statusTone, jobTone } from './dataTable'
 
 const { t } = useI18n()
 const props = defineProps({
@@ -39,7 +62,10 @@ const props = defineProps({
 
 defineEmits(['view-detail'])
 
-const headings = computed(() => ['colTask', 'colSensusId', 'colTaskType', 'colBlocks', 'colSensusDate', 'colWorkers', 'colStatus', 'colAction'].map((k) => t(`shared.assignment.${k}`)))
+const headings = computed(() => ['colTask', 'colSensusId', 'colTaskType', 'colBlocks', 'colSensusDate', 'colWorkers', 'colStatus', 'colAction']
+  .map((key) => ({ key, label: t(`shared.assignment.${key}`) })))
+
+const groupName = (item) => item.groupOfWork || props.taskType || ''
 
 function statusLabel(status) {
   const map = {
@@ -51,15 +77,16 @@ function statusLabel(status) {
   }
   return map[status] || status || '—'
 }
-
-function statusClass(status) {
-  const map = {
-    draft: 'bg-orange-50 text-orange-500',
-    wip: 'bg-orange-50 text-orange-500',
-    done: 'bg-green-50 text-green-600',
-    submitted: 'bg-blue-50 text-blue-500',
-    in_progress: 'bg-orange-50 text-orange-500'
-  }
-  return map[status] || 'bg-(--surface-muted) text-(--text-muted)'
-}
 </script>
+
+<style scoped>
+.st-muted-cell { color: var(--text-muted); font-size: 13px; }
+.st-num { text-align: center; }
+.st-count {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface)); color: var(--brand);
+}
+.st-count.is-zero { background: var(--surface-muted); color: var(--text-muted); }
+.st-count svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>

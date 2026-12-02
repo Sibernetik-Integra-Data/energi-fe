@@ -70,6 +70,7 @@
       "colStatus": "Status",
       "colAction": "Action",
       "view": "View",
+      "viewAria": "View {name} details, census {id}",
       "noData": "No data found."
     },
     "imageLoading": "Loading image…",
