@@ -33,7 +33,12 @@
       "pageSize": "Rows per page",
       "pagination": "Pagination",
       "prevPage": "Previous page",
-      "nextPage": "Next page"
+      "nextPage": "Next page",
+      "viewAria": "View census {id}",
+      "verifyAria": "Verify census {id}",
+      "emptyTitle": "No matching census",
+      "emptyBody": "Try another search keyword or status filter.",
+      "more": "+{n} more"
     },
     "detail": {
       "title": "Census detail",

@@ -48,55 +48,66 @@
     <template v-else>
     <!-- Floating open badge (right side) -->
     <div v-if="wipCount > 0" class="sensus-open-badge">{{ wipCount }} {{ t('sensus.status.wip') }}</div>
-    <div class="sensus-table-wrap bg-(--surface) rounded-xl overflow-x-auto border border-(--border) shadow-sm max-[920px]:hidden">
-      <table class="w-full min-w-[1040px] border-collapse">
+    <div class="st-wrap sensus-table-wrap max-[920px]:hidden">
+      <table class="st">
         <thead>
-          <tr class="border-b border-(--border) bg-(--surface-muted)">
-            <th class="text-left text-xs font-extrabold text-(--text-muted) py-4 px-6 uppercase tracking-widest">{{ t('sensus.list.colId') }}</th>
-            <th class="text-left text-xs font-extrabold text-(--text-muted) py-4 px-6 uppercase tracking-widest">{{ t('sensus.record.reporter') }}</th>
-            <th class="text-left text-xs font-extrabold text-(--text-muted) py-4 px-6 uppercase tracking-widest">{{ t('sensus.list.colDate') }}</th>
-            <th class="text-left text-xs font-extrabold text-(--text-muted) py-4 px-6 uppercase tracking-widest">{{ t('sensus.list.colBlock') }}</th>
-            <th class="text-left text-xs font-extrabold text-(--text-muted) py-4 px-6 uppercase tracking-widest">{{ t('sensus.list.colWorkType') }}</th>
-            <th class="text-left text-xs font-extrabold text-(--text-muted) py-4 px-6 uppercase tracking-widest">{{ t('sensus.record.colStatus') }}</th>
-            <th class="text-left text-xs font-extrabold text-(--text-muted) py-4 px-6 uppercase tracking-widest">{{ t('sensus.record.colAction') }}</th>
+          <tr>
+            <th>{{ t('sensus.list.colId') }}</th>
+            <th>{{ t('sensus.record.reporter') }}</th>
+            <th>{{ t('sensus.list.colDate') }}</th>
+            <th>{{ t('sensus.list.colBlock') }}</th>
+            <th>{{ t('sensus.list.colWorkType') }}</th>
+            <th>{{ t('sensus.record.colStatus') }}</th>
+            <th class="st-col-action">{{ t('sensus.record.colAction') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr
             v-for="row in paginatedRows" :key="row.id"
-            class="border-b border-(--border) last:border-b-0 hover:bg-(--surface-muted) transition-colors"
+            class="st-row" tabindex="0"
+            @click="navigateToDetail(row)" @keydown.enter.self="navigateToDetail(row)"
           >
-            <td class="py-5 px-6 align-middle text-sm font-bold text-(--text)">{{ row.id }}</td>
-            <td class="py-5 px-6 align-middle text-sm text-(--text)">{{ row.worker }}</td>
-            <td class="py-5 px-6 align-middle text-sm text-(--text) whitespace-nowrap">{{ row.date }}{{ row.time ? ', ' + row.time : '' }}</td>
-            <td class="py-5 px-6 align-middle">
-              <div class="flex gap-1.5 flex-wrap">
-                <span
-                  v-for="(b, idx) in (row.blocks || []).slice(0, 3)" :key="idx"
-                  class="inline-block bg-(--surface-muted) border border-(--border) text-(--text) py-0.5 px-2 rounded-full text-xs"
-                >{{ b }}</span>
-                <span
-                  v-if="(row.blocks || []).length > 3"
-                  class="inline-block bg-(--surface-muted) border border-(--border) text-(--text-muted) py-0.5 px-2 rounded-full text-xs"
-                >+{{ row.blocks.length - 3 }}</span>
+            <td><span class="st-id">{{ row.id }}</span></td>
+            <td>
+              <div class="st-person">
+                <span class="st-avatar" aria-hidden="true">{{ initials(row.worker) }}</span>
+                <span class="st-name">{{ row.worker || '—' }}</span>
               </div>
             </td>
-            <td class="py-5 px-6 align-middle">
-              <div class="flex gap-2 flex-wrap">
-                <span
-                  v-for="(j, idx) in row.jobTypes" :key="idx"
-                  class="inline-block bg-(--border-strong) text-(--text) py-1.5 px-3 rounded-full text-xs"
-                >{{ j }}</span>
-                <span v-if="!row.jobTypes || row.jobTypes.length === 0" class="text-xs text-(--text-muted)">—</span>
+            <td class="whitespace-nowrap">
+              <div class="st-date">{{ row.date }}</div>
+              <div v-if="row.time" class="st-time">{{ row.time }}</div>
+            </td>
+            <td>
+              <div class="st-chips">
+                <span v-for="(b, idx) in (row.blocks || []).slice(0, 3)" :key="idx" class="st-block">{{ b }}</span>
+                <span v-if="(row.blocks || []).length > 3" class="st-block st-block--more" :title="row.blocks.slice(3).join(', ')">+{{ row.blocks.length - 3 }}</span>
               </div>
             </td>
-            <td class="py-5 px-6 align-middle">
-              <span :class="statusChipClass(row.status)">{{ statusLabel(row.status) }}</span>
+            <td>
+              <div class="st-chips">
+                <span v-for="(j, idx) in row.jobTypes" :key="idx" class="st-job" :class="`st-job--${jobTone(j)}`">{{ j }}</span>
+                <span v-if="!row.jobTypes || row.jobTypes.length === 0" class="st-muted">—</span>
+              </div>
             </td>
-            <td class="py-5 px-6 align-middle">
-              <div class="flex gap-2.5 items-center">
-                <button @click="navigateToDetail(row)" class="text-sm py-1.5 px-3 rounded-lg font-semibold text-(--text) bg-transparent border border-gray-300 hover:bg-(--surface-muted) transition-colors cursor-pointer">{{ t('sensus.record.view') }}</button>
-                <button class="text-sm py-1.5 px-4 rounded-lg border-0 bg-green-600 text-white font-semibold hover:bg-green-700 transition-colors cursor-pointer">{{ t('sensus.list.verify') }}</button>
+            <td><span class="st-status" :class="`st-status--${statusTone(row.status)}`">{{ statusLabel(row.status) }}</span></td>
+            <td class="st-col-action">
+              <div class="st-actions">
+                <button type="button" class="st-icon-btn" :title="t('sensus.record.view')" :aria-label="t('sensus.list.viewAria', { id: row.id })" @click.stop="navigateToDetail(row)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></svg>
+                </button>
+                <button type="button" class="st-icon-btn st-icon-btn--verify" :title="t('sensus.list.verify')" :aria-label="t('sensus.list.verifyAria', { id: row.id })" @click.stop>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 10A10 10 0 1 1 17 3.34" /><path d="m9 11 3 3L22 4" /></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr v-if="paginatedRows.length === 0">
+            <td colspan="7">
+              <div class="st-empty">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                <strong>{{ t('sensus.list.emptyTitle') }}</strong>
+                <span>{{ t('sensus.list.emptyBody') }}</span>
               </div>
             </td>
           </tr>
@@ -106,39 +117,38 @@
 
     <!-- Mobile cards -->
     <div class="hidden gap-3 mt-3 max-[920px]:flex max-[920px]:flex-col">
-      <div
-        v-for="row in paginatedRows" :key="row.id"
-        class="bg-(--surface) border border-(--border) rounded-xl p-4 shadow-sm flex flex-col gap-3"
-      >
+      <div v-if="paginatedRows.length === 0" class="st-empty st-card">
+        <strong>{{ t('sensus.list.emptyTitle') }}</strong>
+        <span>{{ t('sensus.list.emptyBody') }}</span>
+      </div>
+      <div v-for="row in paginatedRows" :key="row.id" class="st-card" role="button" tabindex="0"
+        @click="navigateToDetail(row)" @keydown.enter.self="navigateToDetail(row)">
         <div class="flex justify-between items-start gap-3">
-          <div>
-            <div class="font-bold text-sm text-(--text)">{{ row.id }}</div>
-            <div class="text-xs text-(--text-muted) mt-0.5">{{ row.worker }} • {{ row.date }}{{ row.time ? ', ' + row.time : '' }}</div>
+          <div class="st-person">
+            <span class="st-avatar" aria-hidden="true">{{ initials(row.worker) }}</span>
+            <div>
+              <div class="st-id">{{ row.id }}</div>
+              <div class="st-time">{{ row.worker }} • {{ row.date }}{{ row.time ? ', ' + row.time : '' }}</div>
+            </div>
           </div>
-          <span :class="statusChipClass(row.status)">{{ statusLabel(row.status) }}</span>
+          <span class="st-status" :class="`st-status--${statusTone(row.status)}`">{{ statusLabel(row.status) }}</span>
         </div>
-        <!-- Blocks -->
-        <div v-if="row.blocks && row.blocks.length" class="flex gap-1.5 flex-wrap">
-          <span
-            v-for="(b, idx) in row.blocks.slice(0, 4)" :key="'b'+idx"
-            class="inline-block bg-(--surface-muted) border border-(--border) text-(--text) py-0.5 px-2 rounded-full text-xs"
-          >{{ b }}</span>
-          <span
-            v-if="row.blocks.length > 4"
-            class="inline-block bg-(--surface-muted) border border-(--border) text-(--text-muted) py-0.5 px-2 rounded-full text-xs"
-          >+{{ row.blocks.length - 4 }}</span>
+        <div v-if="row.blocks && row.blocks.length" class="st-chips">
+          <span v-for="(b, idx) in row.blocks.slice(0, 4)" :key="'b'+idx" class="st-block">{{ b }}</span>
+          <span v-if="row.blocks.length > 4" class="st-block st-block--more">+{{ row.blocks.length - 4 }}</span>
         </div>
-        <!-- Job types -->
-        <div class="flex gap-2 flex-wrap">
-          <span
-            v-for="(j, idx) in row.jobTypes" :key="idx"
-            class="inline-block bg-(--border-strong) text-(--text) py-1.5 px-3 rounded-full text-xs"
-          >{{ j }}</span>
-          <span v-if="!row.jobTypes || row.jobTypes.length === 0" class="text-xs text-(--text-muted)">—</span>
-        </div>
-        <div class="flex justify-end gap-2">
-          <button @click="navigateToDetail(row)" class="text-sm py-1.5 px-3 rounded-lg font-semibold text-(--text) border border-gray-300 bg-(--surface) hover:bg-(--surface-muted) transition-colors cursor-pointer">{{ t('sensus.record.view') }}</button>
-          <button class="text-sm py-1.5 px-4 rounded-lg border-0 bg-green-600 text-white font-semibold hover:bg-green-700 transition-colors cursor-pointer">{{ t('sensus.list.verify') }}</button>
+        <div class="flex items-end justify-between gap-3">
+          <div class="st-chips">
+            <span v-for="(j, idx) in row.jobTypes" :key="idx" class="st-job" :class="`st-job--${jobTone(j)}`">{{ j }}</span>
+          </div>
+          <div class="st-actions">
+            <button type="button" class="st-icon-btn" :title="t('sensus.record.view')" :aria-label="t('sensus.list.viewAria', { id: row.id })" @click.stop="navigateToDetail(row)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></svg>
+            </button>
+            <button type="button" class="st-icon-btn st-icon-btn--verify" :title="t('sensus.list.verify')" :aria-label="t('sensus.list.verifyAria', { id: row.id })" @click.stop>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 10A10 10 0 1 1 17 3.34" /><path d="m9 11 3 3L22 4" /></svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -327,16 +337,28 @@ function statusLabel(status) {
   return status || t('sensus.status.draft')
 }
 
-function statusChipClass(status) {
-  const base = 'inline-block py-1.5 px-3 rounded-full text-xs font-semibold border'
-  const s = (status || '').toLowerCase()
-  if (s === 'done')      return base + ' bg-green-50 text-green-700 border-green-200'
-  if (s === 'verified')  return base + ' bg-emerald-50 text-emerald-700 border-emerald-200'
-  if (s === 'submitted') return base + ' bg-blue-50 text-blue-700 border-blue-200'
-  if (s === 'wip')       return base + ' bg-yellow-50 text-yellow-700 border-yellow-200'
-  // draft or unknown
-  return base + ' bg-orange-50 text-orange-700 border-orange-200'
+function initials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean)
+  return ((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase()
 }
+
+// Warna chip status: selesai/terverifikasi hijau, diajukan biru, berjalan kuning, lainnya oranye.
+function statusTone(status) {
+  const s = (status || '').toLowerCase()
+  if (s === 'done' || s === 'verified') return 'done'
+  if (s === 'submitted') return 'submitted'
+  if (s === 'wip') return 'wip'
+  return 'open'
+}
+
+// Warna jenis pekerjaan menurut kelompoknya (ditebak dari nama: panen / pupuk / lainnya = pembersihan).
+function jobTone(name) {
+  const n = String(name || '').toLowerCase()
+  if (/panen|tbs|harvest/.test(n)) return 'harvest'
+  if (/pupuk|dolomit|fertil/.test(n)) return 'fert'
+  return 'clean'
+}
+
 </script>
 
 <style scoped>
@@ -355,5 +377,94 @@ function statusChipClass(status) {
 }
 @media (max-width: 920px) {
   .sensus-open-badge { display: none; }
+}
+
+/* ── Tabel sensus ─────────────────────────────────────────── */
+.st-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .04);
+  overflow-x: auto; scrollbar-width: thin;
+}
+.st { width: 100%; min-width: 1040px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.st thead th {
+  position: sticky; top: 0; z-index: 1; background: var(--surface-muted);
+  padding: 12px 16px; text-align: left; white-space: nowrap;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.st thead th:first-child { padding-left: 24px; }
+.st td { padding: 14px 16px; vertical-align: middle; border-bottom: 1px solid var(--border); color: var(--text); }
+.st td:first-child { padding-left: 24px; }
+.st tbody tr:last-child td { border-bottom: 0; }
+
+.st-row { cursor: pointer; transition: background-color 120ms ease; }
+.st-row td:first-child { box-shadow: inset 3px 0 0 transparent; transition: box-shadow 120ms ease; }
+.st-row:hover td, .st-row:focus-visible td { background: color-mix(in srgb, var(--brand) 5%, var(--surface)); }
+.st-row:hover td:first-child, .st-row:focus-visible td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
+.st-row:focus-visible { outline: none; }
+
+/* Kolom aksi menempel di kanan saat tabel digeser. */
+.st-col-action { position: sticky; right: 0; width: 1%; text-align: right; background: var(--surface); }
+.st thead .st-col-action { background: var(--surface-muted); z-index: 2; }
+.st-row .st-col-action { box-shadow: -8px 0 12px -10px rgba(15, 23, 42, .25); }
+
+.st-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 700; font-size: 13px; letter-spacing: -.01em; }
+.st-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.st-avatar {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface)); color: var(--brand);
+  font-size: 11px; font-weight: 700;
+}
+.st-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-date { font-weight: 600; }
+.st-time, .st-muted { font-size: 12px; color: var(--text-muted); }
+
+.st-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-block {
+  padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  background: var(--surface-muted); border: 1px solid var(--border); color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.st-block--more { color: var(--text-muted); cursor: help; }
+.st-job { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+.st-job--clean { background: #e6f4f9; color: #0b6f8f; border-color: #c4e5f0; }
+.st-job--harvest { background: #fff1e0; color: #b45309; border-color: #fbd9b0; }
+.st-job--fert { background: #efeaf8; color: #5b3f94; border-color: #dcd2ef; }
+
+.st-status {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid;
+}
+.st-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.st-status--open { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+.st-status--wip { background: #fefce8; color: #a16207; border-color: #fde68a; }
+.st-status--submitted { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.st-status--done { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+
+.st-actions { display: inline-flex; gap: 6px; justify-content: flex-end; }
+.st-icon-btn {
+  width: 34px; height: 34px; display: inline-grid; place-items: center; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.st-icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.st-icon-btn:hover { color: var(--brand); border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); transform: translateY(-1px); }
+.st-icon-btn--verify { color: #15803d; }
+.st-icon-btn--verify:hover { color: #fff; background: #16a34a; border-color: #16a34a; }
+.st-icon-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent); }
+
+.st-empty { display: grid; justify-items: center; gap: 6px; padding: 40px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
+.st-empty svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.st-empty strong { color: var(--text); font-size: 14px; }
+
+.st-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); cursor: pointer;
+}
+.st-card:hover, .st-card:focus-visible { border-color: var(--brand); outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-row, .st-row td:first-child, .st-icon-btn { transition: none; }
+  .st-icon-btn:hover { transform: none; }
 }
 </style>

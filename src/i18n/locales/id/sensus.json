@@ -33,7 +33,12 @@
       "pageSize": "Jumlah data per halaman",
       "pagination": "Navigasi halaman",
       "prevPage": "Halaman sebelumnya",
-      "nextPage": "Halaman berikutnya"
+      "nextPage": "Halaman berikutnya",
+      "viewAria": "Lihat detail sensus {id}",
+      "verifyAria": "Verifikasi sensus {id}",
+      "emptyTitle": "Tidak ada sensus yang cocok",
+      "emptyBody": "Coba ubah kata kunci pencarian atau filter status.",
+      "more": "+{n} lagi"
     },
     "detail": {
       "title": "Detail Sensus",
