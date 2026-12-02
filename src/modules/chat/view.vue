@@ -37,7 +37,10 @@ const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
 const user = computed(() => profileToUser(appStore.profile) || getAuthenticatedUser())
-const activeId = computed(() => (route.params.id ? Number(route.params.id) : null))
+const activeId = computed(() => {
+  const id = Number(route.params.id)
+  return Number.isInteger(id) && id > 0 ? id : null
+})
 
 function select(id) { router.push(`/chat/${id}`) }
 onMounted(startChat)
