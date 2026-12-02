@@ -64,7 +64,7 @@
       "colTask": "Task",
       "colSensusId": "Census ID",
       "colTaskType": "Work group",
-      "colBlocks": "Total blocks",
+      "colBlocks": "Blocks",
       "colSensusDate": "Census date",
       "colWorkers": "Registered workers",
       "colStatus": "Status",

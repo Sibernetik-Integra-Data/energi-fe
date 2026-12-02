@@ -73,7 +73,8 @@ function statusLabel(status) {
     wip: t('shared.assignment.statusWip'),
     done: t('shared.assignment.statusDone'),
     submitted: t('shared.assignment.statusSubmitted'),
-    in_progress: t('shared.assignment.statusWip')
+    in_progress: t('shared.assignment.statusWip'),
+    open: t('shared.assignment.statusOpen')
   }
   return map[status] || status || '—'
 }
