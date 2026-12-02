@@ -13,6 +13,7 @@ export const NAV_KEY_BY_PATH = {
   '/audit-log': 'nav.auditLog',
   '/master-data': 'nav.masterData',
   '/bantuan': 'nav.bantuan',
+  '/chat': 'nav.chat',
   '/master-data/blocks': 'nav.blocks',
   '/master-data/aktifitas-kebun': 'nav.aktifitasKebun',
   '/master-data/driver': 'nav.driver',

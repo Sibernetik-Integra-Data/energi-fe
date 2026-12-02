@@ -275,6 +275,8 @@ export async function signedApiFetch(path, opts = {}) {
   if (opts.headers) {
     Object.assign(headers, opts.headers)
   }
+  // Unggah multipart: peramban yang mengisi Content-Type beserta boundary-nya.
+  if (typeof FormData !== 'undefined' && opts.body instanceof FormData) delete headers['Content-Type']
 
   const res = await fetch(url, {
     ...opts,

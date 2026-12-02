@@ -20,6 +20,7 @@
         </svg>
       </RouterLink>
       <!-- Notifikasi milik pengguna (energi-be /api/notification), sama dengan aplikasi mobile. -->
+      <ChatButton />
       <NotificationBell />
 
       <LanguageSwitch />
@@ -123,6 +124,7 @@ import { NAV_KEY_BY_PATH } from '../sidebar/navLabels'
 import { mobileNavOpen, toggleMobileNav } from '../sidebar/mobileNav'
 import AnnouncementBanner from '../announcement/AnnouncementBanner.vue'
 import NotificationBell from '../notification/NotificationBell.vue'
+import ChatButton from './ChatButton.vue'
 import { pageSettingsFor } from '../modules/moduleAvailability'
 
 // Two root nodes now (header + banner): keep attributes from pages on <header>.
