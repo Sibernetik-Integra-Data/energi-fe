@@ -4,8 +4,18 @@
     "eyebrow": "Komunikasi",
     "open": "Buka chat",
     "openUnread": "Chat, {n} belum dibaca",
-    "tabs": { "all": "Semua", "task": "Tugas", "people": "Orang", "announcement": "Info" },
-    "kind": { "task": "Tugas", "direct": "Pribadi", "group": "Grup", "announcement": "Pengumuman" },
+    "tabs": {
+      "all": "Semua",
+      "task": "Tugas",
+      "people": "Orang",
+      "announcement": "Info"
+    },
+    "kind": {
+      "task": "Tugas",
+      "direct": "Pribadi",
+      "group": "Grup",
+      "announcement": "Pengumuman"
+    },
     "search": "Cari nama, petak, pekerjaan",
     "listLabel": "Daftar percakapan",
     "roomLabel": "Percakapan",
@@ -49,6 +59,12 @@
     "uploadFailed": "Foto gagal diunggah",
     "offline": "Realtime terputus; pesan baru dimuat saat tersambung lagi.",
     "back": "Kembali ke daftar",
-    "system": "Sistem"
+    "system": "Sistem",
+    "drawerLabel": "Panel chat",
+    "fullScreen": "Buka layar penuh",
+    "closePanel": "Tutup panel",
+    "taskThread": "Diskusi penugasan",
+    "taskThreadFor": "Buka diskusi penugasan {name}",
+    "noPlan": "Belum ada rencana untuk baris ini, jadi belum ada utas diskusi."
   }
 }

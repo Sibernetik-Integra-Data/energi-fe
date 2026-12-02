@@ -4,8 +4,18 @@
     "eyebrow": "Communication",
     "open": "Open chat",
     "openUnread": "Chat, {n} unread",
-    "tabs": { "all": "All", "task": "Tasks", "people": "People", "announcement": "Info" },
-    "kind": { "task": "Task", "direct": "Direct", "group": "Group", "announcement": "Announcement" },
+    "tabs": {
+      "all": "All",
+      "task": "Tasks",
+      "people": "People",
+      "announcement": "Info"
+    },
+    "kind": {
+      "task": "Task",
+      "direct": "Direct",
+      "group": "Group",
+      "announcement": "Announcement"
+    },
     "search": "Search name, block, work",
     "listLabel": "Conversation list",
     "roomLabel": "Conversation",
@@ -49,6 +59,12 @@
     "uploadFailed": "Photo upload failed",
     "offline": "Realtime disconnected; new messages load when reconnected.",
     "back": "Back to list",
-    "system": "System"
+    "system": "System",
+    "drawerLabel": "Chat panel",
+    "fullScreen": "Open full screen",
+    "closePanel": "Close panel",
+    "taskThread": "Task discussion",
+    "taskThreadFor": "Open task discussion {name}",
+    "noPlan": "This row has no plan yet, so there is no discussion thread."
   }
 }

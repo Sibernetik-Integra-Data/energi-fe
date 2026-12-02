@@ -32,6 +32,7 @@
           <td><span class="st-status" :class="`st-status--${statusTone(item.status)}`">{{ statusLabel(item.status) }}</span></td>
           <td class="st-col-action">
             <div class="st-actions">
+              <TaskChatButton :item="item" :label="`${item.jobType || ''} ${item.sensusId || ''}`.trim()" />
               <button type="button" class="st-icon-btn" :title="t('shared.assignment.view')"
                 :aria-label="t('shared.assignment.viewAria', { name: item.jobType || '', id: item.sensusId || '' })"
                 @click.stop="$emit('view-detail', item)">
@@ -53,6 +54,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import './dataTable.css'
 import { statusTone, jobTone } from './dataTable'
+import TaskChatButton from '../chat/components/TaskChatButton.vue'
 
 const { t } = useI18n()
 const props = defineProps({

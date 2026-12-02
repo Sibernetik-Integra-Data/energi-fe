@@ -1,7 +1,7 @@
 <template>
   <section class="cr" :aria-label="t('chat.roomLabel')">
     <header class="cr__head">
-      <button v-if="showBack" type="button" class="cr__icon cr__back" :aria-label="t('chat.back')" @click="emit('back')">←</button>
+      <button v-if="showBack" type="button" class="cr__icon" :class="{ cr__back: !alwaysBack }" :aria-label="t('chat.back')" @click="emit('back')">←</button>
       <div class="cr__head-text">
         <strong>{{ detail?.title || summary?.title || '…' }}</strong>
         <span v-if="detail">
@@ -98,7 +98,8 @@ import { useToast } from '../../../utils/toast'
 
 const props = defineProps({
   conversationId: { type: Number, required: true },
-  showBack: { type: Boolean, default: false }
+  showBack: { type: Boolean, default: false },
+  alwaysBack: { type: Boolean, default: false }
 })
 const emit = defineEmits(['back', 'loaded'])
 const { t } = useI18n()

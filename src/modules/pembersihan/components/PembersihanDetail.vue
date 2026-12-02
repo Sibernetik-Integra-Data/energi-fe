@@ -8,6 +8,7 @@
                 <span aria-hidden="true">←</span>
                 {{ t('activity.back') }}
             </button>
+            <TaskChatButton v-if="plan" :item="plan" :label="plan.jobType || ''" button-class="task-chat-pill">{{ t('chat.taskThread') }}</TaskChatButton>
         </div>
 
         <div v-if="loading" class="flex justify-center items-center py-20 text-sm text-(--text-muted)">
@@ -146,6 +147,7 @@ import taskIcon from "@/assets/icons/figma/detail-task.svg";
 import metricUsersIcon from "@/assets/icons/figma/metric-users-detail.svg";
 import { formatLaborDateLabel, getLaborPointDate, getLaborPointDates, laborForDate } from "../../shared/laborDateGrouping";
 import chevronUpIcon from "@/assets/icons/figma/chevron-up.svg";
+import TaskChatButton from "@/modules/chat/components/TaskChatButton.vue";
 
 const props = defineProps({
     plan: { type: Object, default: null },

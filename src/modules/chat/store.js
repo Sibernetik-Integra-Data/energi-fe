@@ -104,3 +104,27 @@ function dispatch(data) {
     try { fn(data) } catch (e) { console.warn('[chat] listener', e) }
   }
 }
+
+// ---------------------------------------------------------------- panel samping (W03)
+
+export const drawer = reactive({ open: false, conversationId: null })
+
+/** Buka panel; tanpa id = daftar percakapan. */
+export function openDrawer(conversationId = null) {
+  drawer.conversationId = conversationId ? Number(conversationId) : null
+  drawer.open = true
+  void startChat()
+}
+
+export function closeDrawer() { drawer.open = false }
+
+/**
+ * Buka utas penugasan sebuah rencana (dibuat server bila belum ada). Melempar galat server
+ * apa adanya (mis. 403 bila pengguna bukan anggota penugasan).
+ */
+export async function openTaskChat(planId) {
+  const d = await api.openTaskConversation(planId)
+  openDrawer(d.id)
+  scheduleRefresh()
+  return d
+}
