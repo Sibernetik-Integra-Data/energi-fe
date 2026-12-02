@@ -1,21 +1,23 @@
 <template>
-    <section class="flex justify-between gap-6 items-end max-[920px]:flex-col max-[920px]:items-start shrink-0">
+    <!-- Kepala halaman: gaya sama dengan Sensus/Pembersihan/Pemupukan/Panen (insights.css). -->
+    <header class="ins-hero shrink-0" style="--ins-accent: #4674ba">
         <div>
-            <h1 class="m-0 text-[clamp(24px,2.5vw,36px)] font-semibold leading-tight tracking-[-0.04em]">
-                {{ intro.title }}
-            </h1>
-            <p class="mt-2 max-w-130 text-(--text-muted) text-sm leading-relaxed">{{ intro.description }}</p>
+            <p class="ins-eyebrow">{{ t('insights.eyebrow') }}</p>
+            <h1>{{ intro.title }}</h1>
+            <p class="ins-muted">{{ intro.description }}</p>
         </div>
-        <label class="flex items-center gap-2 text-sm text-(--text-muted)">
-            {{ t('shipping.list.status') }}
-            <select :value="status" @change="$emit('update:status', $event.target.value)"
-                class="rounded-lg border border-(--border) bg-(--surface) px-3 py-2 text-sm text-(--text) outline-none hover:cursor-pointer">
-                <option v-for="option in statusFilters" :key="option.value" :value="option.value">
-                    {{ option.label }}
-                </option>
-            </select>
-        </label>
-    </section>
+        <div class="sp-hero-side">
+            <span class="ins-today"><MdIcon name="calendar" :size="14" /> {{ todayLabel }}</span>
+            <label class="sp-filter">
+                <span>{{ t('shipping.list.status') }}</span>
+                <select :value="status" @change="$emit('update:status', $event.target.value)">
+                    <option v-for="option in statusFilters" :key="option.value" :value="option.value">
+                        {{ option.label }}
+                    </option>
+                </select>
+            </label>
+        </div>
+    </header>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <PengirimanPenerimanCard :label="t('shipping.overview.totalTrips')" :value="summary.totalTrips" :unit="t('shipping.overview.tripUnit')"
@@ -48,8 +50,12 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { currentIntlLocale } from '../../../i18n'
 import BaseIcon from '../../shared/icon'
+import { MdIcon } from '../../shared/masterdata-ui'
+import '../../shared/insights/insights.css'
 import PengirimanPenerimanCard from './PengirimanPenerimanCard.vue'
 import PengirimanChart from './PengirimanChart.vue'
 import PengirimanPenerimaanList from './PengirimanPenerimaanList.vue'
@@ -72,4 +78,21 @@ defineProps({
 })
 
 defineEmits(['view', 'update:status', 'update:currentPage', 'update:pageSize'])
+
+const { locale } = useI18n()
+const todayLabel = computed(() => {
+    void locale.value // format ulang saat bahasa berganti
+    return new Intl.DateTimeFormat(currentIntlLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
+})
 </script>
+
+<style scoped>
+.sp-hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.sp-filter { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+.sp-filter select {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px;
+    padding: 7px 30px 7px 12px; font-size: 13px; cursor: pointer; outline: none;
+}
+.sp-filter select:focus-visible { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+@media (max-width: 720px) { .sp-hero-side { align-items: flex-start; } }
+</style>
