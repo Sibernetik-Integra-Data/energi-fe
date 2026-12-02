@@ -57,3 +57,35 @@ export function newClientId() {
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
   })
 }
+
+// ---------------------------------------------------------------- tahap 3: chat baru, pengaturan, moderasi
+
+export async function contacts(search = '') {
+  const q = new URLSearchParams({ limit: '200' })
+  if (search) q.set('search', search)
+  const d = await get(`/chat/contacts?${q}`)
+  return Array.isArray(d) ? d : []
+}
+export const createGroup = (title, memberIds) => send('POST', '/chat/conversations/group', { title, member_ids: memberIds })
+/** audience: { all: true } | { roles: [...] } | { user_ids: [...] } */
+export const createAnnouncement = (title, body, audience) =>
+  send('POST', '/chat/conversations/announcement', { title, body, audience })
+/** until: ISO tanggal, 'forever', atau null (aktifkan lagi). */
+export const mute = (id, until) => send('POST', `/chat/conversations/${id}/mute`, { until })
+export const reportMessage = (messageId, reason) => send('POST', `/chat/messages/${messageId}/report`, { reason })
+export async function listReports(status = 'open') {
+  const d = await get(`/chat/reports?status=${encodeURIComponent(status)}&limit=50`)
+  return Array.isArray(d) ? d : []
+}
+export const handleReport = (id, status, deleteMessage = false) =>
+  send('PATCH', `/chat/reports/${id}`, { status, delete_message: deleteMessage })
+
+// Konteks utas penugasan (API bisnis yang sama dengan Detail Penugasan).
+export const getPlanning = (planId) => get(`/planning/${planId}`)
+export async function listLabor(planId) {
+  const d = await get(`/labor?plan_id=${planId}&limit=200`)
+  return Array.isArray(d) ? d : []
+}
+/** Verifikasi laporan pekerja (Mandor): approve, atau reject dengan alasan wajib. */
+export const reviewReport = (laborId, decision, notes = '') =>
+  send('POST', `/labor/${laborId}/review`, { decision, ...(notes ? { notes } : {}) })

@@ -20,10 +20,11 @@
             <button type="button" class="cdw__icon" :aria-label="t('chat.closePanel')" :title="t('chat.closePanel')"
               @click="closeDrawer">✕</button>
           </header>
-          <ChatList class="cdw__list" :active-id="null" @select="(id) => (drawer.conversationId = id)" />
+          <ChatList class="cdw__list" :active-id="null" @select="(id) => (drawer.conversationId = id)" @new="newOpen = true" />
         </template>
       </aside>
     </Transition>
+    <NewChatDialog :open="newOpen" @close="newOpen = false" @created="(id) => { newOpen = false; drawer.conversationId = id }" />
   </Teleport>
 </template>
 
@@ -33,12 +34,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import ChatList from './ChatList.vue'
 import ChatRoom from './ChatRoom.vue'
+import NewChatDialog from './NewChatDialog.vue'
 import { closeDrawer, drawer } from '../store'
 
 const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const panel = ref(null)
+const newOpen = ref(false)
 
 // Esc: dari percakapan kembali ke daftar, dari daftar menutup panel.
 function onEsc() {

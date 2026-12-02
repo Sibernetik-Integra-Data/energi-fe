@@ -59,6 +59,8 @@
             </div>
             <button v-if="canDelete(m)" type="button" class="cr__more" :aria-label="t('chat.delete')" :title="t('chat.delete')"
               @click="askDelete(m)">🗑</button>
+            <button v-if="canReport(m)" type="button" class="cr__more" :aria-label="t('chat.report')" :title="t('chat.report')"
+              @click="askReport(m)">⚑</button>
           </div>
         </template>
       </template>
@@ -83,6 +85,16 @@
       :error="deleteError" @cancel="toDelete = null" @confirm="doDelete">
       {{ t('chat.deleteConfirm') }}
     </MdConfirm>
+
+    <MdModal :open="!!toReport" :title="t('chat.report')" size="sm" @close="!reporting && (toReport = null)" @submit="doReport">
+      <label class="cr__label" for="cr-report-reason">{{ t('chat.reportReason') }}</label>
+      <textarea id="cr-report-reason" v-model="reportReason" class="cr__reason" rows="3" maxlength="500"></textarea>
+      <p v-if="reportError" class="cr__error" role="alert">{{ reportError }}</p>
+      <template #footer>
+        <button type="button" class="md-btn" :disabled="reporting" @click="toReport = null">{{ t('chat.cancel') }}</button>
+        <button type="submit" class="md-btn md-btn--primary" :disabled="reporting || !reportReason.trim()">{{ t('chat.reportSend') }}</button>
+      </template>
+    </MdModal>
   </section>
 </template>
 
@@ -94,14 +106,16 @@ import { chat, clearUnread, myUserId, onChatEvent, refreshConversations } from '
 import { clock, dayKey, dayLabel } from '../format'
 import ChatMedia from './ChatMedia.vue'
 import MdConfirm from '../../shared/masterdata-ui/MdConfirm.vue'
+import MdModal from '../../shared/masterdata-ui/MdModal.vue'
 import { useToast } from '../../../utils/toast'
+import { canModerate } from '../roles'
 
 const props = defineProps({
   conversationId: { type: Number, required: true },
   showBack: { type: Boolean, default: false },
   alwaysBack: { type: Boolean, default: false }
 })
-const emit = defineEmits(['back', 'loaded'])
+const emit = defineEmits(['back', 'loaded', 'messages'])
 const { t } = useI18n()
 const toast = useToast()
 
@@ -136,7 +150,35 @@ const continues = (i) => {
   return !!a && a.kind !== 'system' && a.sender_id === b.sender_id && dayKey(a.created_at) === dayKey(b.created_at) &&
     new Date(b.created_at) - new Date(a.created_at) < 5 * 60 * 1000
 }
-const canDelete = (m) => mine(m) && m.id > 0 && !m.deleted && Date.now() - new Date(m.created_at).getTime() < DELETE_WINDOW_MS
+const moderator = canModerate()
+// Pengirim dalam 15 menit; Admin/Owner kapan saja (server memeriksa lagi).
+const canDelete = (m) => m.id > 0 && !m.deleted && m.kind !== 'system' &&
+  (moderator || (mine(m) && Date.now() - new Date(m.created_at).getTime() < DELETE_WINDOW_MS))
+const canReport = (m) => !mine(m) && m.id > 0 && !m.deleted && m.kind !== 'system'
+
+const toReport = ref(null)
+const reportReason = ref('')
+const reporting = ref(false)
+const reportError = ref('')
+function askReport(m) { toReport.value = m; reportReason.value = ''; reportError.value = '' }
+async function doReport() {
+  const reason = reportReason.value.trim()
+  if (!toReport.value || !reason) return
+  reporting.value = true
+  try {
+    await api.reportMessage(toReport.value.id, reason)
+    toReport.value = null
+    toast.show(t('chat.reported'), 'success')
+  } catch (e) {
+    reportError.value = e?.message || t('chat.error')
+  } finally {
+    reporting.value = false
+  }
+}
+
+// Panel konteks (layar penuh) memakai pesan yang sudah dimuat untuk galeri foto.
+watch(messages, (v) => emit('messages', v), { deep: true })
+watch(detail, (d) => { if (d) emit('loaded', d) })
 
 let seq = 0
 async function load() {
@@ -150,7 +192,7 @@ async function load() {
     detail.value = d
     messages.value = page.items
     hasMore.value = page.hasMore
-    emit('loaded', d)
+
     await scrollToEnd()
     void read()
   } catch (e) {
@@ -367,6 +409,9 @@ defineExpose({ focus: () => input.value?.focus() })
 .cr__meta { justify-self: end; font-size: 11px; color: var(--text-muted); }
 .cr__more { visibility: hidden; border: 0; background: none; cursor: pointer; font-size: 14px; padding: 4px; border-radius: 6px; }
 .cr__m:hover .cr__more, .cr__more:focus-visible { visibility: visible; }
+.cr__label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.cr__reason { width: 100%; resize: vertical; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.cr__error { color: var(--danger); font-size: 13px; margin: 6px 0 0; }
 .cr__composer { flex: none; border-top: 1px solid var(--border); background: var(--surface); padding: 10px 14px; }
 .cr__readonly { margin: 0; text-align: center; font-size: 13px; color: var(--text-muted); padding: 8px; }
 .cr__form { display: flex; align-items: flex-end; gap: 8px; }

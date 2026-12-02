@@ -7,6 +7,7 @@
     </div>
     <div class="cl__search">
       <input v-model.trim="query" type="search" :placeholder="t('chat.search')" :aria-label="t('chat.search')" />
+      <button type="button" class="cl__new" :aria-label="t('chat.new.title')" :title="t('chat.new.title')" @click="emit('new')">＋</button>
     </div>
 
     <div class="cl__items">
@@ -47,7 +48,7 @@ import { chat, refreshConversations } from '../store'
 import { listTime, initialsOf } from '../format'
 
 defineProps({ activeId: { type: Number, default: null } })
-const emit = defineEmits(['select'])
+const emit = defineEmits(['select', 'new'])
 const { t } = useI18n()
 
 const TABS = ['all', 'task', 'people', 'announcement']
@@ -79,8 +80,10 @@ function preview(c) {
 .cl__seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; margin: 12px; border-radius: 12px; background: var(--surface-muted); border: 1px solid var(--border); }
 .cl__seg button { border: 0; background: transparent; height: 32px; border-radius: 9px; font-weight: 600; font-size: 12.5px; color: var(--text-muted); cursor: pointer; }
 .cl__seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-.cl__search { padding: 0 12px 10px; }
-.cl__search input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 12px; font: inherit; font-size: 13.5px; }
+.cl__search { padding: 0 12px 10px; display: flex; gap: 8px; }
+.cl__new { flex: none; width: 38px; height: 38px; border-radius: 10px; border: 0; background: var(--brand-strong); color: var(--on-brand-strong); font-size: 18px; font-weight: 700; cursor: pointer; }
+.cl__new:focus-visible { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 2px; }
+.cl__search input { flex: 1; min-width: 0; width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 12px; font: inherit; font-size: 13.5px; }
 .cl__items { flex: 1; overflow: auto; padding: 0 8px 16px; }
 .cl__state { padding: 24px 12px; text-align: center; color: var(--text-muted); font-size: 13.5px; }
 .cl__link { border: 0; background: none; color: var(--brand-strong); font-weight: 700; cursor: pointer; }
