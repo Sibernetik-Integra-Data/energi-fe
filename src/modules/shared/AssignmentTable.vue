@@ -74,7 +74,8 @@ function statusLabel(status) {
     done: t('shared.assignment.statusDone'),
     submitted: t('shared.assignment.statusSubmitted'),
     in_progress: t('shared.assignment.statusWip'),
-    open: t('shared.assignment.statusOpen')
+    // Status sensus (bukan rencana): sama dengan label di halaman Sensus.
+    open: t('sensus.status.open')
   }
   return map[status] || status || '—'
 }
