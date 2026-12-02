@@ -1,5 +1,5 @@
 <template>
-    <div class="flex min-h-full flex-col">
+    <div class="flex flex-col">
         <div v-if="loading" class="flex justify-center items-center py-20 text-sm text-(--text-muted)">
             <span class="animate-pulse">{{ t('shipping.list.loading') }}</span>
         </div>
