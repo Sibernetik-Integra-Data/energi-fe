@@ -56,6 +56,7 @@
       "addToPlan": "Add to planning",
       "statusWip": "In progress",
       "statusPlan": "Planned",
+      "statusOpen": "Not planned",
       "statusOvertime": "Overtime",
       "statusDone": "Done",
       "statusDraft": "Draft",

@@ -35,10 +35,10 @@
 
     <div class="mt-4">
       <div class="flex flex-wrap gap-3">
-        <button type="button" class="basis-0 flex-1 min-w-0 h-10 inline-flex items-center justify-center whitespace-nowrap text-sm leading-5 font-medium p-2.5 rounded-3xl border border-(--border-strong) bg-transparent text-(--text-muted) hover:bg-(--surface-muted) transition-colors cursor-pointer" @click="$emit('view-detail')">
+        <button type="button" class="basis-[140px] grow min-w-0 h-10 inline-flex items-center justify-center whitespace-nowrap text-sm leading-5 font-medium p-2.5 rounded-3xl border border-(--border-strong) bg-transparent text-(--text-muted) hover:bg-(--surface-muted) transition-colors cursor-pointer" @click="$emit('view-detail')">
           {{ t('shared.assignment.viewDetail') }}
         </button>
-        <button v-if="showAddToPlan" type="button" class="basis-0 flex-1 min-w-0 h-10 overflow-hidden text-ellipsis whitespace-nowrap text-xs leading-none font-semibold px-3 rounded-full bg-(--text) text-(--surface) hover:opacity-80 transition-opacity cursor-pointer" @click="$emit('add-to-plan')">
+        <button v-if="showAddToPlan" type="button" class="basis-[190px] grow min-w-0 h-10 inline-flex items-center justify-center whitespace-nowrap text-xs leading-none font-semibold px-3 rounded-full bg-(--text) text-(--surface) hover:opacity-80 transition-opacity cursor-pointer" @click="$emit('add-to-plan')">
           +&nbsp; {{ t('shared.assignment.addToPlan') }}
         </button>
       </div>
@@ -86,7 +86,10 @@ const statusMeta = computed(() => {
     submitted: { label: t('shared.assignment.statusPlan'), className: 'self-start bg-(--status-plan-bg) text-(--status-plan-text) rounded-xl px-2 py-1 text-xs leading-4' },
     planned: { label: t('shared.assignment.statusPlan'), className: 'self-start bg-(--status-plan-bg) text-(--status-plan-text) rounded-xl px-2 py-1 text-xs leading-4' },
     overtime: { label: t('shared.assignment.statusOvertime'), className: 'self-start bg-(--status-overtime-bg) text-(--status-overtime-text) rounded-xl px-2 py-1 text-xs leading-4' },
-    done: { label: t('shared.assignment.statusDone'), className: 'self-start bg-(--status-done-bg) text-(--status-done-text) rounded-xl px-2 py-1 text-xs leading-4' }
+    done: { label: t('shared.assignment.statusDone'), className: 'self-start bg-(--status-done-bg) text-(--status-done-text) rounded-xl px-2 py-1 text-xs leading-4' },
+    // Rincian sensus yang belum punya rencana.
+    draft: { label: t('shared.assignment.statusOpen'), className: 'self-start bg-orange-50 text-orange-700 border border-orange-200 rounded-xl px-2 py-1 text-xs leading-4' },
+    open: { label: t('shared.assignment.statusOpen'), className: 'self-start bg-orange-50 text-orange-700 border border-orange-200 rounded-xl px-2 py-1 text-xs leading-4' }
   }
   return statuses[status] || null
 })

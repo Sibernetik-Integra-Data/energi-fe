@@ -29,10 +29,7 @@
           :aria-label="t('sensus.list.filterStatus')"
         >
           <option value="all">{{ t('sensus.list.allStatus', { n: rows.length }) }}</option>
-          <option value="draft">{{ t('sensus.status.draft') }} ({{ statusCount.draft }})</option>
-          <option value="wip">{{ t('sensus.status.wip') }} ({{ statusCount.wip }})</option>
-          <option value="done">{{ t('sensus.status.done') }} ({{ statusCount.done }})</option>
-          <option value="submitted">{{ t('sensus.status.submitted') }} ({{ statusCount.submitted }})</option>
+          <option v-for="o in statusOptions" :key="o.key" :value="o.key">{{ statusLabel(o.key) }} ({{ o.count }})</option>
         </select>
       </div>
     </div>
@@ -51,8 +48,8 @@
     <template v-else>
     <!-- Floating open badge (right side) -->
     <div v-if="wipCount > 0" class="sensus-open-badge">{{ wipCount }} {{ t('sensus.status.wip') }}</div>
-    <div class="bg-(--surface) rounded-xl overflow-hidden border border-(--border) shadow-sm max-[920px]:hidden">
-      <table class="w-full border-collapse">
+    <div class="sensus-table-wrap bg-(--surface) rounded-xl overflow-x-auto border border-(--border) shadow-sm max-[920px]:hidden">
+      <table class="w-full min-w-[1040px] border-collapse">
         <thead>
           <tr class="border-b border-(--border) bg-(--surface-muted)">
             <th class="text-left text-xs font-extrabold text-(--text-muted) py-4 px-6 uppercase tracking-widest">{{ t('sensus.list.colId') }}</th>
@@ -232,20 +229,21 @@ const pageSize = ref(10)
 
 const wipCount = computed(() => (props.rows || []).filter(r => r?.status === 'wip').length)
 
-const statusCount = computed(() => {
-  const all = props.rows || []
-  return {
-    draft: all.filter(r => (r?.status || '').toLowerCase() === 'draft').length,
-    wip: all.filter(r => (r?.status || '').toLowerCase() === 'wip').length,
-    done: all.filter(r => (r?.status || '').toLowerCase() === 'done').length,
-    submitted: all.filter(r => (r?.status || '').toLowerCase() === 'submitted').length
+// Pilihan status dibangun dari data yang ada (mis. "open" = Terbuka), urut sesuai STATUS_KEYS.
+const statusOptions = computed(() => {
+  const counts = new Map()
+  for (const r of props.rows || []) {
+    const s = (r?.status || 'draft').toLowerCase()
+    counts.set(s, (counts.get(s) || 0) + 1)
   }
+  const rank = (k) => { const i = STATUS_KEYS.indexOf(k); return i < 0 ? 99 : i }
+  return [...counts].sort((a, b) => rank(a[0]) - rank(b[0])).map(([key, count]) => ({ key, count }))
 })
 
 const filteredByStatusRows = computed(() => {
   const all = props.rows || []
   if (activeStatus.value === 'all') return all
-  return all.filter(r => (r?.status || '').toLowerCase() === activeStatus.value)
+  return all.filter(r => (r?.status || 'draft').toLowerCase() === activeStatus.value)
 })
 
 const searchedRows = computed(() => {
