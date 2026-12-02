@@ -1,5 +1,5 @@
 <template>
-    <div class="flex min-h-full flex-col">
+    <div class="flex flex-col">
         <!-- Filters -->
         <div class="mb-5 flex flex-col gap-3">
             <div
