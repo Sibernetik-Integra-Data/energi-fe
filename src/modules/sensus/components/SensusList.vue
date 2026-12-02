@@ -96,7 +96,7 @@
                 <button type="button" class="st-icon-btn" :title="t('sensus.record.view')" :aria-label="t('sensus.list.viewAria', { id: row.id })" @click.stop="navigateToDetail(row)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></svg>
                 </button>
-                <button type="button" class="st-icon-btn st-icon-btn--verify" :title="t('sensus.list.verify')" :aria-label="t('sensus.list.verifyAria', { id: row.id })" @click.stop>
+                <button type="button" class="st-icon-btn st-icon-btn--verify" :title="t('sensus.list.verify')" :aria-label="t('sensus.list.verifyAria', { id: row.id })" @click.stop="navigateToDetail(row)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 10A10 10 0 1 1 17 3.34" /><path d="m9 11 3 3L22 4" /></svg>
                 </button>
               </div>
@@ -145,7 +145,7 @@
             <button type="button" class="st-icon-btn" :title="t('sensus.record.view')" :aria-label="t('sensus.list.viewAria', { id: row.id })" @click.stop="navigateToDetail(row)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></svg>
             </button>
-            <button type="button" class="st-icon-btn st-icon-btn--verify" :title="t('sensus.list.verify')" :aria-label="t('sensus.list.verifyAria', { id: row.id })" @click.stop>
+            <button type="button" class="st-icon-btn st-icon-btn--verify" :title="t('sensus.list.verify')" :aria-label="t('sensus.list.verifyAria', { id: row.id })" @click.stop="navigateToDetail(row)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 10A10 10 0 1 1 17 3.34" /><path d="m9 11 3 3L22 4" /></svg>
             </button>
           </div>
