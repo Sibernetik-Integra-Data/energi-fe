@@ -1,5 +1,5 @@
 <template>
-  <MdPage :title="t('upah.title')" :description="t('upah.description')" :crumb="t('upah.crumb')">
+  <MdPage variant="card" accent="#2e7d4f" :title="t('upah.title')" :description="t('upah.description')">
     <template #actions>
       <router-link v-if="viewAll" class="md-btn" to="/master-data/wage-formula"><MdIcon name="sliders" />{{ t('upah.formulas') }}</router-link>
     </template>

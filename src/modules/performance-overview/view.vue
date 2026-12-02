@@ -4,7 +4,7 @@
     <div class="flex-1 min-w-0 flex flex-col overflow-hidden">
       <BaseHeader :eyebrow="t('performance.eyebrow')" :title="t('nav.performanceOverview')" :notifications="0" :user="user" :on-logout="logoutFromKeycloak" />
       <main class="flex-1 min-w-0 p-6 overflow-y-auto max-[920px]:p-4.5">
-        <MdPage :title="t('nav.performanceOverview')" :description="t('performance.subtitle')" :crumb="t('performance.eyebrow')">
+        <MdPage variant="card" accent="#6b4fa0" :title="t('nav.performanceOverview')" :description="t('performance.subtitle')">
           <template #actions>
             <div class="po-period" role="group" :aria-label="t('performance.filters.month')">
               <button type="button" class="md-btn po-step" :aria-label="t('performance.ov.prev')" @click="shift(-1)">‹</button>
