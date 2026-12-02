@@ -108,7 +108,7 @@
       "status": "Status",
       "received": "Received",
       "action": "Action",
-      "view": "View",
+      "view": "View", "viewAria": "View trip {id}",
       "empty": "No shipments found."
     },
     "overview": {

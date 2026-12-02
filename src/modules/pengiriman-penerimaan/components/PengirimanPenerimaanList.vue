@@ -5,57 +5,54 @@
         </div>
 
         <div v-else class="flex flex-1 flex-col">
-            <div class="overflow-hidden rounded-xl border border-(--border) bg-(--surface)">
-                <div class="overflow-x-auto table-scroll">
-                    <table class="min-w-[1000px] w-full divide-y divide-(--border)">
-                        <thead>
-                            <tr class="text-left text-xs font-medium uppercase tracking-wide text-(--text-muted) bg-(--surface-muted)">
-                                <th class="px-4 py-4">{{ t('shipping.list.tripId') }}</th>
-                                <th class="px-4 py-4">{{ t('shipping.list.shippedDate') }}</th>
-                                <th class="px-4 py-4">{{ t('shipping.fields.origin') }}</th>
-                                <th class="px-4 py-4">{{ t('shipping.fields.destination') }}</th>
-                                <th class="px-4 py-4">{{ t('shipping.list.shipped') }}</th>
-                                <th class="px-4 py-4">{{ t('shipping.list.status') }}</th>
-                                <th class="px-4 py-4">{{ t('shipping.fields.receiptNo') }}</th>
-                                <th class="px-4 py-4">{{ t('shipping.fields.receivedDate') }}</th>
-                                <th class="px-4 py-4">{{ t('shipping.list.received') }}</th>
-                                <th class="px-4 py-4 text-right">{{ t('shipping.list.action') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-(--border)">
-                            <tr v-for="item in items" :key="item.id" class="text-sm text-(--text)">
-                                <td class="px-4 py-4 font-medium">{{ item.id ?? '-' }}</td>
-                                <td class="px-4 py-4 whitespace-nowrap">{{ item.startTime }}</td>
-                                <td class="px-4 py-4">{{ item.originName }}</td>
-                                <td class="px-4 py-4">{{ item.destinationName }}</td>
-                                <td class="px-4 py-4 whitespace-nowrap">{{ item.volumeLabel }}</td>
-                                <td class="px-4 py-4 whitespace-nowrap">
-                                    <span class="inline-flex rounded-full px-3 py-1 text-xs font-medium"
-                                        :class="item.received ? 'bg-[#e6f3ea] text-[#00642a]' : 'bg-[#fff4d6] text-[#7a5b00]'">
-                                        {{ item.statusLabel }}
-                                    </span>
-                                </td>
-                                <td class="px-4 py-4 whitespace-nowrap">{{ item.receiptNo }}</td>
-                                <td class="px-4 py-4 whitespace-nowrap">{{ item.receivedDate }}</td>
-                                <td class="px-4 py-4 whitespace-nowrap">{{ item.receivedLabel }}</td>
-                                <td class="px-4 py-4">
-                                    <div class="flex items-center justify-end gap-2">
-                                        <button type="button"
-                                            class="rounded-md border border-(--border) px-3.5 py-1.5 text-sm font-medium text-(--text) hover:bg-(--surface-muted) hover:cursor-pointer"
-                                            @click="$emit('view', item)">
-                                            {{ t('shipping.list.view') }}
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr v-if="items.length === 0">
-                                <td colspan="10" class="px-6 py-10 text-center text-sm text-(--text-muted)">
-                                    {{ t('shipping.list.empty') }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div class="st-wrap">
+                <table class="st" style="min-width: 1080px">
+                    <thead>
+                        <tr>
+                            <th>{{ t('shipping.list.tripId') }}</th>
+                            <th>{{ t('shipping.list.shippedDate') }}</th>
+                            <th>{{ t('shipping.fields.origin') }}</th>
+                            <th>{{ t('shipping.fields.destination') }}</th>
+                            <th class="st-right">{{ t('shipping.list.shipped') }}</th>
+                            <th>{{ t('shipping.list.status') }}</th>
+                            <th>{{ t('shipping.fields.receiptNo') }}</th>
+                            <th>{{ t('shipping.fields.receivedDate') }}</th>
+                            <th class="st-right">{{ t('shipping.list.received') }}</th>
+                            <th class="st-col-action">{{ t('shipping.list.action') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="item in items" :key="item.id" class="st-row" tabindex="0"
+                            @click="$emit('view', item)" @keydown.enter.self="$emit('view', item)">
+                            <td><span class="st-id">#{{ item.id ?? '-' }}</span></td>
+                            <td class="whitespace-nowrap"><span class="st-date">{{ item.startTime || '—' }}</span></td>
+                            <td>{{ item.originName || '—' }}</td>
+                            <td>
+                                <div class="sp-route">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+                                    <span>{{ item.destinationName || '—' }}</span>
+                                </div>
+                            </td>
+                            <td class="st-right whitespace-nowrap sp-qty">{{ item.volumeLabel }}</td>
+                            <td><span class="st-status" :class="item.received ? 'st-status--done' : 'st-status--wip'">{{ item.statusLabel }}</span></td>
+                            <td><span :class="isEmpty(item.receiptNo) ? 'st-muted' : 'st-id sp-receipt'">{{ isEmpty(item.receiptNo) ? '—' : item.receiptNo }}</span></td>
+                            <td class="whitespace-nowrap"><span :class="isEmpty(item.receivedDate) ? 'st-muted' : ''">{{ isEmpty(item.receivedDate) ? '—' : item.receivedDate }}</span></td>
+                            <td class="st-right whitespace-nowrap sp-qty"><span :class="isEmpty(item.receivedLabel) ? 'st-muted' : ''">{{ isEmpty(item.receivedLabel) ? '—' : item.receivedLabel }}</span></td>
+                            <td class="st-col-action">
+                                <div class="st-actions">
+                                    <button type="button" class="st-icon-btn" :title="t('shipping.list.view')"
+                                        :aria-label="t('shipping.list.viewAria', { id: item.id ?? '' })"
+                                        @click.stop="$emit('view', item)">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="items.length === 0">
+                            <td colspan="10"><div class="st-empty"><strong>{{ t('shipping.list.empty') }}</strong></div></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
             <ListPagination
@@ -74,6 +71,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { ListPagination } from '../../shared/pagination'
+import '../../shared/dataTable.css'
 
 const { t } = useI18n()
 
@@ -88,29 +86,15 @@ defineProps({
 })
 
 defineEmits(['view', 'update:currentPage', 'update:pageSize'])
+
+// Model memakai '-' untuk penerimaan yang belum ada.
+const isEmpty = (v) => v === null || v === undefined || v === '' || v === '-'
 </script>
 
-<style>
-.table-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: var(--text-muted) var(--surface-muted);
-    max-height: 600px;
-    overflow-x: auto;
-    overflow-y: auto;
-}
-
-.table-scroll::-webkit-scrollbar {
-    height: 8px;
-    width: 8px;
-}
-
-.table-scroll::-webkit-scrollbar-track {
-    background: var(--surface-muted);
-    border-radius: 4px;
-}
-
-.table-scroll::-webkit-scrollbar-thumb {
-    background: var(--text-muted);
-    border-radius: 4px;
-}
+<style scoped>
+.st-right { text-align: right; }
+.sp-qty { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sp-route { display: flex; align-items: center; gap: 8px; }
+.sp-route svg { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--text-soft, var(--text-muted)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sp-receipt { font-weight: 600; color: var(--text-muted); }
 </style>
