@@ -1,7 +1,7 @@
 <template>
   <section class="cr" :aria-label="t('chat.roomLabel')">
     <header class="cr__head">
-      <button v-if="showBack" type="button" class="cr__icon" :aria-label="t('chat.back')" @click="emit('back')">←</button>
+      <button v-if="showBack" type="button" class="cr__icon cr__back" :aria-label="t('chat.back')" @click="emit('back')">←</button>
       <div class="cr__head-text">
         <strong>{{ detail?.title || summary?.title || '…' }}</strong>
         <span v-if="detail">
@@ -90,7 +90,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as api from '../api'
-import { chat, clearUnread, myUserId, onChatEvent } from '../store'
+import { chat, clearUnread, myUserId, onChatEvent, refreshConversations } from '../store'
 import { clock, dayKey, dayLabel } from '../format'
 import ChatMedia from './ChatMedia.vue'
 import MdConfirm from '../../shared/masterdata-ui/MdConfirm.vue'
@@ -250,6 +250,8 @@ async function deliver(m, payload) {
       if (m._localUrl) URL.revokeObjectURL(m._localUrl)
       messages.value.splice(i, 1, saved)
     }
+    // Pengirim tidak menerima sinyal pesannya sendiri: segarkan pratinjau daftar.
+    void refreshConversations()
     void read()
   } catch (e) {
     const target = messages.value.find((x) => x.client_id === m.client_id)
@@ -341,6 +343,7 @@ defineExpose({ focus: () => input.value?.focus() })
 .cr__head-text b.k-announcement { color: var(--info); }
 .cr__icon { flex: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px; cursor: pointer; }
 .cr__icon:disabled { opacity: .5; cursor: default; }
+@media (min-width: 921px) { .cr__back { display: none; } }
 .cr__offline { margin: 0; padding: 6px 16px; font-size: 12.5px; background: var(--warning-soft); color: var(--text); }
 .cr__msgs { flex: 1; overflow: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; }
 .cr__state { margin: auto; text-align: center; color: var(--text-muted); font-size: 13.5px; }
