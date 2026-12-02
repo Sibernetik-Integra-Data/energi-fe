@@ -35,7 +35,6 @@
       "prevPage": "Previous page",
       "nextPage": "Next page",
       "viewAria": "View census {id}",
-      "verifyAria": "Verify census {id}",
       "emptyTitle": "No matching census",
       "emptyBody": "Try another search keyword or status filter.",
       "more": "+{n} more"

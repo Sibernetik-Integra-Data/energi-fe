@@ -96,9 +96,6 @@
                 <button type="button" class="st-icon-btn" :title="t('sensus.record.view')" :aria-label="t('sensus.list.viewAria', { id: row.id })" @click.stop="navigateToDetail(row)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></svg>
                 </button>
-                <button type="button" class="st-icon-btn st-icon-btn--verify" :title="t('sensus.list.verify')" :aria-label="t('sensus.list.verifyAria', { id: row.id })" @click.stop="navigateToDetail(row)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 10A10 10 0 1 1 17 3.34" /><path d="m9 11 3 3L22 4" /></svg>
-                </button>
               </div>
             </td>
           </tr>
@@ -144,9 +141,6 @@
           <div class="st-actions">
             <button type="button" class="st-icon-btn" :title="t('sensus.record.view')" :aria-label="t('sensus.list.viewAria', { id: row.id })" @click.stop="navigateToDetail(row)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></svg>
-            </button>
-            <button type="button" class="st-icon-btn st-icon-btn--verify" :title="t('sensus.list.verify')" :aria-label="t('sensus.list.verifyAria', { id: row.id })" @click.stop="navigateToDetail(row)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 10A10 10 0 1 1 17 3.34" /><path d="m9 11 3 3L22 4" /></svg>
             </button>
           </div>
         </div>
@@ -449,8 +443,6 @@ function jobTone(name) {
 }
 .st-icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .st-icon-btn:hover { color: var(--brand); border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); transform: translateY(-1px); }
-.st-icon-btn--verify { color: #15803d; }
-.st-icon-btn--verify:hover { color: #fff; background: #16a34a; border-color: #16a34a; }
 .st-icon-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent); }
 
 .st-empty { display: grid; justify-items: center; gap: 6px; padding: 40px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
