@@ -70,7 +70,7 @@
       </template>
     </div>
 
-    <footer class="cr__composer">
+    <footer v-if="!notMember" class="cr__composer">
       <p v-if="detail && !detail.can_send" class="cr__readonly">
         {{ detail.closed ? t('chat.readOnlyClosed') : t('chat.readOnlyAnnouncement') }}
       </p>
