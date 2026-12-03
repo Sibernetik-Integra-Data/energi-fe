@@ -11,7 +11,9 @@ export const chat = reactive({
   loaded: false,
   loading: false,
   error: null,
-  connected: false
+  connected: false,
+  // Naik setiap kali laporan pesan dibuat/ditangani; panel konteks memuat ulang kartu moderasi.
+  reportsRev: 0
 })
 
 export const totalUnread = computed(() =>

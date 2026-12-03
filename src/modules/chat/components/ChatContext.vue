@@ -251,6 +251,7 @@ async function handle(r, status, del = false) {
 }
 
 watch(() => props.detail?.id, () => { void loadPlan(); void loadReports() }, { immediate: true })
+watch(() => chat.reportsRev, () => { void loadReports() })
 // Laporan baru atau keputusan dari HP: pesan sistem masuk ke utas → segarkan daftar laporan.
 watch(() => props.messages.length, (n, o) => { if (o && n > o && props.detail?.plan_id) void api.listLabor(props.detail.plan_id).then((l) => { labors.value = l }).catch(() => {}) })
 </script>

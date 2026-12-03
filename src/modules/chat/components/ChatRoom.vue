@@ -168,6 +168,7 @@ async function doReport() {
   try {
     await api.reportMessage(toReport.value.id, reason)
     toReport.value = null
+    chat.reportsRev++
     toast.show(t('chat.reported'), 'success')
   } catch (e) {
     reportError.value = e?.message || t('chat.error')

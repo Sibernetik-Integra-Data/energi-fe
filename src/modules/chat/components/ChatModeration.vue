@@ -49,6 +49,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as api from '../api'
+import { chat } from '../store'
 import { listTime, clock } from '../format'
 import { useToast } from '../../../utils/toast'
 
@@ -79,6 +80,7 @@ async function handle(r, next, del = false) {
     await api.handleReport(r.id, next, del)
     reports.value = reports.value.filter((x) => x.id !== r.id)
     toast.show(del ? t('chat.mod.deletedToast') : t('chat.mod.dismissedToast'), 'success')
+    chat.reportsRev++
     emit('changed')
   } catch (e) {
     toast.show(e?.message || t('chat.error'), 'error')
