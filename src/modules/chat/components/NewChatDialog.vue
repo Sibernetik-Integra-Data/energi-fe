@@ -1,5 +1,5 @@
 <template>
-  <MdModal :open="open" :title="t('chat.new.title')" @close="!busy && emit('close')" @submit="submit">
+  <MdModal as-form :open="open" :title="t('chat.new.title')" @close="!busy && emit('close')" @submit="submit">
     <div class="nc">
       <div class="nc__seg" role="group" :aria-label="t('chat.new.title')">
         <button v-for="m in modes" :key="m" type="button" :aria-pressed="mode === m" @click="mode = m">{{ t(`chat.new.${m}`) }}</button>

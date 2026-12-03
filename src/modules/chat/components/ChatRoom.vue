@@ -86,7 +86,7 @@
       {{ t('chat.deleteConfirm') }}
     </MdConfirm>
 
-    <MdModal :open="!!toReport" :title="t('chat.report')" size="sm" @close="!reporting && (toReport = null)" @submit="doReport">
+    <MdModal as-form :open="!!toReport" :title="t('chat.report')" size="sm" @close="!reporting && (toReport = null)" @submit="doReport">
       <label class="cr__label" for="cr-report-reason">{{ t('chat.reportReason') }}</label>
       <textarea id="cr-report-reason" v-model="reportReason" class="cr__reason" rows="3" maxlength="500"></textarea>
       <p v-if="reportError" class="cr__error" role="alert">{{ reportError }}</p>
