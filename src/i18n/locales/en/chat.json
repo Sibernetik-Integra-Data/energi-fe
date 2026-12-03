@@ -73,6 +73,7 @@
     "reportReason": "Reason for reporting",
     "reportSend": "Send report",
     "reported": "Message reported to Admin",
+    "reportedAlready": "You have already reported this message",
     "new": {
       "title": "New chat",
       "direct": "Direct",

@@ -73,6 +73,7 @@
     "reportReason": "Alasan melaporkan",
     "reportSend": "Kirim laporan",
     "reported": "Pesan dilaporkan ke Admin",
+    "reportedAlready": "Anda sudah pernah melaporkan pesan ini",
     "new": {
       "title": "Chat baru",
       "direct": "Pribadi",

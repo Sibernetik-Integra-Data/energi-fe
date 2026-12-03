@@ -166,10 +166,12 @@ async function doReport() {
   if (!toReport.value || !reason) return
   reporting.value = true
   try {
-    await api.reportMessage(toReport.value.id, reason)
+    const r = await api.reportMessage(toReport.value.id, reason)
     toReport.value = null
     chat.reportsRev++
-    toast.show(t('chat.reported'), 'success')
+    // Server menolak laporan ganda dari pelapor yang sama tanpa galat.
+    if (r?.duplicate) toast.show(t('chat.reportedAlready'), 'info')
+    else toast.show(t('chat.reported'), 'success')
   } catch (e) {
     reportError.value = e?.message || t('chat.error')
   } finally {
