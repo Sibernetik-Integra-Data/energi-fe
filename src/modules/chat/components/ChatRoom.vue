@@ -17,8 +17,12 @@
     <div ref="scroller" class="cr__msgs" @scroll.passive="onScroll">
       <p v-if="loading" class="cr__state">{{ t('chat.loading') }}</p>
       <div v-else-if="error" class="cr__state">
-        <p>{{ t('chat.error') }}</p>
-        <button type="button" class="cr__link" @click="load">{{ t('chat.retry') }}</button>
+        <!-- 404 = bukan anggota / tidak ada: mencoba lagi tidak akan berhasil. -->
+        <p v-if="notMember">{{ t('chat.notMember') }}</p>
+        <template v-else>
+          <p>{{ t('chat.error') }}</p>
+          <button type="button" class="cr__link" @click="load">{{ t('chat.retry') }}</button>
+        </template>
       </div>
       <template v-else>
         <div v-if="hasMore" class="cr__older">
@@ -129,6 +133,7 @@ const hasMore = ref(false)
 const loading = ref(true)
 const loadingOlder = ref(false)
 const error = ref(null)
+const notMember = computed(() => Number(error.value?.code) === 404)
 const draft = ref('')
 const scroller = ref(null)
 const input = ref(null)

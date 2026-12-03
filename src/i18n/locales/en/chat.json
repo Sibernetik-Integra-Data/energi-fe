@@ -21,6 +21,7 @@
     "roomLabel": "Conversation",
     "loading": "Loading…",
     "error": "Failed to load chat.",
+    "notMember": "This conversation does not exist or you are not a member.",
     "retry": "Try again",
     "empty": "No conversations yet.",
     "emptyFilter": "Nothing matches.",

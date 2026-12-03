@@ -21,6 +21,7 @@
     "roomLabel": "Percakapan",
     "loading": "Memuat…",
     "error": "Gagal memuat chat.",
+    "notMember": "Percakapan ini tidak ada atau Anda bukan anggotanya.",
     "retry": "Coba lagi",
     "empty": "Belum ada percakapan.",
     "emptyFilter": "Tidak ada yang cocok.",
