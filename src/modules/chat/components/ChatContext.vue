@@ -243,6 +243,7 @@ async function handle(r, status, del = false) {
   try {
     await api.handleReport(r.id, status, del)
     reports.value = reports.value.filter((x) => x.id !== r.id)
+    toast.show(del ? t('chat.mod.deletedToast') : t('chat.mod.dismissedToast'), 'success')
   } catch (e) {
     toast.show(e?.message || t('chat.error'), 'error')
   } finally {
