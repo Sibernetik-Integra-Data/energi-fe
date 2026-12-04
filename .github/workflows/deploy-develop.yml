@@ -53,7 +53,7 @@ jobs:
           path: dist
 
   deploy:
-    runs-on: energi-fe
+    runs-on: energi-fe-new
     needs: build
 
     permissions:
