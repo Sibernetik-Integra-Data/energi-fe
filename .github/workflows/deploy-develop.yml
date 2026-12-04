@@ -53,7 +53,7 @@ jobs:
           path: dist
 
   deploy:
-    runs-on: energi-fe
+    runs-on: energi-fe-new
     needs: build
 
     permissions:
@@ -69,68 +69,74 @@ jobs:
           name: energi-fe-dist
           path: ./dist
 
+      # The container is managed by a systemd user service (Quadlet), so
+      # systemctl --user needs the runner user's session bus.
+      - name: Prepare systemd user session
+        run: |
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+
+      # Keep the running image as :dev-prev for rollback. The previous
+      # :dev-prev loses its tag and is cleaned up by the prune step.
+      - name: Back up current image
+        run: |
+          if podman image exists localhost/energi-fe:dev; then
+            podman tag localhost/energi-fe:dev localhost/energi-fe:dev-prev
+            echo "Current image tagged as energi-fe:dev-prev"
+          else
+            echo "No current image to back up."
+          fi
+
+      # --format docker keeps the HEALTHCHECK (Podman 5 defaults to OCI, which drops it).
       - name: Build container image
         run: |
-          IMAGE=energi-fe:dev
-          ls -la dist || true
-          podman build -f dockerfile.development -t $IMAGE .
+          ls -la dist
+          podman build --format docker -f dockerfile.development -t localhost/energi-fe:dev .
 
-      - name: Backup current Podman container
+      - name: Install systemd unit
         run: |
-          set -euo pipefail
+          install -D -m 644 deploy/energi-fe-dev.container "$HOME/.config/containers/systemd/energi-fe-dev.container"
+          systemctl --user daemon-reload
 
-          backup_container='energi-fe-dev-backup'
-
-          if podman container exists 'energi-fe-dev'; then
-            if podman container exists "$backup_container"; then
-              echo "Removing existing backup container $backup_container before creating a fresh one"
-              podman rm -f "$backup_container" || true
-            fi
-
-            echo "Creating backup container $backup_container from current image"
-            current_image_id=$(podman inspect --format '{{.Image}}' energi-fe-dev 2>/dev/null || true)
-            if [ -n "$current_image_id" ]; then
-              podman create --name "$backup_container" "$current_image_id" || true
-              echo "Backup created: $backup_container (status should be 'Created')"
-            else
-              echo "Unable to determine current image id for energi-fe-dev; skipping backup creation"
-            fi
-          else
-            echo "No existing container to backup."
-          fi
-
-      - name: Remove existing container
+      - name: Restart service
         run: |
-          if podman ps -a --format '{{.Names}}' | grep -qx 'energi-fe-dev'; then
-            podman rm -f energi-fe-dev
-          fi
+          systemctl --user restart energi-fe-dev.service
+          systemctl --user is-active energi-fe-dev.service
 
-      - name: Run container
+      - name: Verify application health
         run: |
-          podman run -d --name energi-fe-dev --restart=always \
-            --log-driver=k8s-file --log-opt max-size=50m --log-opt max-file=10 \
-            --network host -e PORT=10001 -e HOST=0.0.0.0 energi-fe:dev
-
-      - name: Verify container health
-        run: |
-          # Try to curl the exposed port (adjust if your app uses different port)
-          for i in {1..12}; do
-            sleep 2
-            if curl -sS --fail http://127.0.0.1:10001/ >/dev/null; then
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:10001/ >/dev/null; then
               echo "Application responded"
-              break
+              exit 0
             fi
             echo "Waiting for application... ($i)"
+            sleep 2
           done
+          echo "Application did not respond on port 10001" >&2
+          systemctl --user status energi-fe-dev.service --no-pager || true
+          podman logs --tail 100 energi-fe-dev || true
+          exit 1
 
-      # Housekeeping only: runs after the new container is up and must never
-      # fail the deploy (a stale image record on the runner made it exit 125).
+      - name: Roll back to previous image
+        if: failure()
+        run: |
+          if podman image exists localhost/energi-fe:dev-prev; then
+            podman tag localhost/energi-fe:dev-prev localhost/energi-fe:dev
+            systemctl --user restart energi-fe-dev.service || true
+            echo "Rolled back to energi-fe:dev-prev"
+          else
+            echo "No previous image to roll back to."
+          fi
+
+      # Without -a only untagged images are removed, so :dev-prev survives.
+      # Housekeeping only: must never fail the deploy.
       - name: Prune old Podman images
-        run: podman image prune -f --filter until=24h || echo "Image prune failed; continuing"
+        run: podman image prune -f --filter until=168h || echo "Image prune failed; continuing"
 
       - name: Save image artifact (tar)
         run: |
-          podman save -o energi-fe-dev.tar energi-fe:dev || true
+          podman save -o energi-fe-dev.tar localhost/energi-fe:dev || true
 
       - name: Upload image artifact
         uses: actions/upload-artifact@v4
