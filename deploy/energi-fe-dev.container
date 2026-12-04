@@ -1,0 +1,27 @@
+# Quadlet unit for energi-fe (Podman 5, rootless).
+# Installed by the deploy workflow into ~/.config/containers/systemd/ and run as a
+# systemd user service: systemctl --user {status,restart} energi-fe-dev
+# The service restarts the container on failure and starts it at boot
+# (requires `loginctl enable-linger <user>` on the server).
+
+[Unit]
+Description=energi-fe development frontend (Podman)
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+ContainerName=energi-fe-dev
+Image=localhost/energi-fe:dev
+Network=host
+Environment=PORT=10001
+# Listen on IPv4 and IPv6 so http://localhost:10001 works as well.
+Environment=HOST=::
+LogDriver=k8s-file
+PodmanArgs=--log-opt max-size=50m --log-opt max-file=10
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target
